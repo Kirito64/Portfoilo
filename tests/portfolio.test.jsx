@@ -40,9 +40,9 @@ test("experience covers both roles and leaves ingestion details in the résumé"
 	expect(main).not.toMatch(/ingestion|PRISM/i);
 });
 
-test("the home page shows case studies, then experience, stack and education", () => {
+test("the home page shows experience, then case studies, stack and education", () => {
 	expect(main).toMatch(
-		/writing-heading.*method-heading.*experience-heading.*Curo’s home feed.*stack-heading.*education-heading/s,
+		/experience-heading.*Curo’s home feed.*writing-heading.*method-heading.*stack-heading.*education-heading/s,
 	);
 });
 
