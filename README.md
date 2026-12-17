@@ -41,7 +41,7 @@ SITE_URL=https://example.com bun run build
 3. Optional: draw it a small picture in `sketches` in `src/components/CaseStudies.jsx`.
 
 Link to another case study with `#writing/<slug>`; the site turns it into the right address.
-An `.mdx` file can import a React component, as `InkDemo` and `LessonDemo` do for the interactive examples.
+An `.mdx` file can import a React component, as the case studies do for their diagrams in `src/components/diagrams.jsx`.
 
 ## Where things are
 

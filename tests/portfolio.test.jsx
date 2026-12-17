@@ -42,7 +42,7 @@ test("experience covers both roles and leaves ingestion details in the résumé"
 
 test("the home page shows experience, then case studies, stack and education", () => {
 	expect(main).toMatch(
-		/experience-heading.*Curo’s home feed.*writing-heading.*method-heading.*stack-heading.*education-heading/s,
+		/experience-heading.*Curo’s home feed.*writing-heading.*stack-heading.*education-heading/s,
 	);
 });
 
@@ -72,11 +72,6 @@ test("each page gets its own title and preview, with a full address once there i
 	expect(html).toContain('href="https://example.com/writing/a/"');
 	expect(html).toContain('data-page="writing/a/" data-root="../../"><p>$1</p></div>');
 	expect(fill(template, info, { root: "./" })).not.toContain("canonical");
-});
-
-test("case studies keep their interactive examples", () => {
-	expect(page("teaching-execution-graph")).toContain("Seven buckets");
-	expect(page("speech-and-whiteboard")).toContain('id="row-count"');
 });
 
 test("case studies publish no internal addresses or account ids", () => {

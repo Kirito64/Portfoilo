@@ -1,4 +1,7 @@
 import { BeatFlow } from "../components/diagrams.jsx";
+import Shot from "../components/Shot.jsx";
+import lessonBuckets from "../assets/curo/lesson-05.png";
+import lessonHashing from "../assets/curo/lesson-10.png";
 
 export const meta = {
 	title:
@@ -17,6 +20,10 @@ export const meta = {
 *Part 2 of 2. [Part 1](#writing/graph-models-write-code-trusts) covers the graph itself: how models write it and code checks it.*
 
 Part 1 ended with a plan that is well formed: every name resolves, every visual fits the board, every version is immutable. This part is about the harder half. A plan is not a lesson. Something has to speak it, draw it, and keep the two in step, live, for one learner.
+
+<Shot src={lessonBuckets} alt="A live Curo whiteboard lesson on hash tables: a row of seven numbered buckets drawn by hand, with the tutor’s current sentence as a caption">
+A live lesson on hash tables. The tutor has drawn seven buckets and placed one entry; the caption is the sentence it is speaking.
+</Shot>
 
 ## What a lesson needs from the graph
 
@@ -84,6 +91,10 @@ The one who has waited longest. [point: front]
 
 Code then performs it. A parser splits the text into sentences and attaches each cue to the sentence that follows it. A delivery loop speaks one sentence at a time and fires that sentence’s cues as it starts. The model that writes the idea never touches the board, and nothing rewords the text between writing and speaking.
 
+<Shot src={lessonHashing} alt="The whiteboard partway through a diagram: two labelled boxes are drawn and a third arrow is still being inked, with the spoken sentence shown below">
+A cue caught mid-stroke. The two boxes are finished and the next arrow is still being drawn while the sentence under the board is spoken.
+</Shot>
+
 The cue language is small on purpose:
 
 | Cue | What it does | What code checks |
@@ -142,50 +153,3 @@ Before building it we measured whether the tail could arrive in time. In product
 **The result.** In a live check on three sections, the first two beats were sent at 26 to 34 seconds in 7 of 8 runs, against 107 to 114 seconds without the change. Total build time was about the same. The work did not get faster; the learner stopped waiting for it.
 
 One case needed a follow-up. Lessons whose first concept is a process (drawn as a scene in stages) were skipped by the first version, about 8 of 48 lessons. A second change let the head carry exactly one scene. Its first production lesson was rejected by a check that the new head could not pass, which took one more fix: the concept gets a single beat that walks the whole scene.
-
-## Testing a live tutor without a learner
-
-A lesson is a 10 to 15 minute real-time session with a voice, a room and a whiteboard. Running real ones gave about 13 lessons an hour. That is too slow to try an idea, see it fail and try the next.
-
-So we built a harness that runs the tutor’s real entry point against a fake room on a virtual clock.
-
-- **What is fake:** the room, the audio (speech is timed, not synthesised), and idle time. Waits are skipped.
-- **What stays real:** every model call, the board compiler, the drawing dispatch, retries and their timing.
-- **What comes out:** the full record of what was said and drawn, and screenshots made by replaying the drawing stream into the real whiteboard client under a fake clock.
-
-A lesson runs in about a minute and a half. Twelve lessons ran in six minutes at four in parallel.
-
-We validated it against live runs before trusting it. On 12 builds, every board and speech measure was within noise of the live numbers. The overall lesson score came out 0.21 lower, so the rule became: compare harness runs with harness runs, and confirm any score claim live.
-
-Two habits came with it:
-
-- **Every switch ships off.** Each change sits behind its own setting, is merged off, and is turned on separately. A bad idea costs one setting, not a rollback.
-- **Every test is proven by reverting the change.** For each behaviour, a script undoes the code change and confirms the test fails. A test that still passes with the fix removed proves nothing.
-
-## Judging lessons
-
-Part 1’s rules prove a plan is well formed. They say nothing about whether it teaches well. For that we used model judges, and most of the work was in not fooling ourselves.
-
-- **The judge has to see what the learner saw.** Our board score sat at a median of 0.42 in production and looked like a drawing problem. It was mostly a measurement problem: the judge was shown anchor ids and page plumbing, not the content on the board. We changed the record to carry what each visual actually showed. On four test lessons judged both ways, the score went from 0.67 to 0.72 and the judge’s reasons began quoting the board.
-- **Blind pairs, in both orders.** To compare two versions, a judge sees the same idea from each, unlabelled, and the pair is run again with the order swapped. Several speed-ups were rejected this way after they lost on quality.
-- **An absolute scale, with controls.** A 1 to 5 scale was calibrated with two controls: a hand-written excellent beat, which scored 5, and the plan simply read aloud. Real lessons scored about 2.3. So did the plan read aloud. That was the most useful number of the project: the tutor’s speech was the outline with connecting words. It is one of the reasons the composer above exists.
-- **Simulated listeners for the opening.** Eight persona listeners heard four minutes of each lesson and said when they would leave. With the old opening, 4% were still listening at two minutes. After streaming the opening and bridging the wait for the first concept, 46% were. These are model personas, harsh in absolute terms, so the numbers are a comparison and not a forecast.
-- **Count noise first.** Single-beat scores moved by about 0.3 between identical runs. A change smaller than that was not reported as a change.
-
-One limit is worth stating plainly. There are no human grades for whole lessons anywhere in this work. The judges agree with each other and quote real lines, but they were never checked against a panel of teachers.
-
-## What held up and what did not
-
-**Held up**
-
-- **One call writes, code performs.** Moving the model out of the sentence-by-sentence loop fixed timing, removed rewording, and made a lesson reproducible from its text.
-- **A small cue language with checked names.** The same idea as the graph contract, and it carried over without change.
-- **Changing the shape of the build, not its speed.** Head first cut the wait from about 110 seconds to about 30 without making any stage faster.
-- **A fast harness, validated against live.** It took us from 13 lessons an hour to 12 in six minutes.
-
-**Did not hold up**
-
-- **Quality is still the open problem.** On our own scale real lessons sat near 2.3 of 5 against a hand-written 5. The system teaches correctly and in order. It does not yet teach like a good teacher.
-- **A feature that reported success and did nothing.** From the day composing went live until we caught it, every production opening was composed from the topic name alone, because the composer’s brief never read the opening the plan had written. Nothing failed. The opening was just generic. We found it by reading the code path, not from a metric.
-- **Too many switches.** Dozens of settings, several set only on the production machine, made it hard to say what was live. A deploy checklist that compares merged switches with the machine’s settings came late.
-- **No human ground truth.** Every quality claim here rests on model judges.
