@@ -30,7 +30,7 @@ export default function Introduction() {
 					to end: LLM pipelines, agents, retrieval and real-time voice.
 				</p>
 				<nav className="index" aria-label="On this page">
-					<h2>writing</h2>
+					<h2 id="writing">writing</h2>
 					{posts.map(({ slug, hash, title, short, stat }) => (
 						<Link key={slug} href={hash}>
 							{short ?? title}

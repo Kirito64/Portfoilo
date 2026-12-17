@@ -37,8 +37,8 @@ SITE_URL=https://example.com bun run build
    ```
 
 2. Add it to `src/content/index.js`. The order there is the order on the home page.
+   Optional: give it a `short` title in `meta` for the home page list.
    Its page address comes from the slug, so avoid changing a slug after sharing it.
-3. Optional: draw it a small picture in `sketches` in `src/components/CaseStudies.jsx`.
 
 Link to another case study with `#writing/<slug>`; the site turns it into the right address.
 An `.mdx` file can import a React component, as the case studies do for their diagrams in `src/components/diagrams.jsx`.

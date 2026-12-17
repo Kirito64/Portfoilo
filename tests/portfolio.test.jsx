@@ -41,9 +41,9 @@ test("experience covers both roles and never names the internal Siemens tool", (
 	expect(home).not.toMatch(/PRISM/i);
 });
 
-test("the home page shows experience, then case studies, stack and education", () => {
+test("the home page lists the case studies first, then experience, stack and education", () => {
 	expect(main).toMatch(
-		/experience-heading.*Curo’s home feed.*writing-heading.*stack-heading.*education-heading/s,
+		/id="writing".*experience-heading.*Curo’s home feed.*stack-heading.*education-heading/s,
 	);
 });
 

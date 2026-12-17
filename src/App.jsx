@@ -1,7 +1,6 @@
 import SiteHeader from "./components/SiteHeader.jsx";
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import Article from "./components/Article.jsx";
-import CaseStudies from "./components/CaseStudies.jsx";
 import Education from "./components/Education.jsx";
 import GitHub from "./components/GitHub.jsx";
 import Experience from "./components/Experience.jsx";
@@ -50,7 +49,11 @@ export default function App({ page = "", root = "./", single = false }) {
 
 	return (
 		<Place value={{ page, root, single }}>
-			<div className={resume ? "show-resume" : undefined}>
+			<div
+				className={[!reading && "home", resume && "show-resume"]
+					.filter(Boolean)
+					.join(" ")}
+			>
 				<Stars />
 				<SiteHeader />
 				{reading ? (
@@ -59,7 +62,6 @@ export default function App({ page = "", root = "./", single = false }) {
 					<main>
 						<Introduction />
 						<Experience />
-						<CaseStudies />
 						<Stack />
 						<GitHub />
 						<Education />
