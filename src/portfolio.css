@@ -185,7 +185,6 @@
 	}
 	.position,
 	.layer,
-	.habits > div,
 	.posts article {
 		margin: 0;
 		padding: 22px 0;
@@ -290,19 +289,13 @@
 	.sketch .fill {
 		fill: var(--line);
 	}
-	.habits,
 	.layers {
 		margin-top: 8px;
 	}
-	.habits {
-		gap: 0 26px;
-	}
-	.habits dt,
 	.layer ul {
 		color: var(--ink);
 		font-size: 16px;
 	}
-	.habits dd,
 	.layer p {
 		font-size: 15px;
 	}
@@ -312,7 +305,7 @@
 	.layer ul {
 		margin: 8px 0;
 		font-size: 15px;
-		gap: 3px 14px;
+		gap: 8px;
 		color: var(--green);
 	}
 	footer.site {

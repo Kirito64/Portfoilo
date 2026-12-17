@@ -1,4 +1,6 @@
 import { RepairLoop } from "../components/diagrams.jsx";
+import Shot from "../components/Shot.jsx";
+import lessonPages from "../assets/curo/lesson-16.png";
 
 export const meta = {
 	title:
@@ -17,6 +19,10 @@ export const meta = {
 *Part 1 of 2. Part 2 covers how this graph became a tutor that talks and draws.*
 
 We built a voice tutor that teaches a lesson live on a shared whiteboard. This is the story of the plan it follows: a graph written by language models and run by code. The first version let the model write the graph’s structure. The second took structure away from the model, and that is what made it reliable.
+
+<Shot src={lessonPages} alt="A Curo whiteboard lesson five pages in, with a comparison table on the board and the earlier pages listed on the right">
+One lesson the graph produced, five pages in. The earlier pages stay listed on the right.
+</Shot>
 
 ## The problem
 
@@ -189,17 +195,3 @@ A plan is a versioned artifact, not a message.
 - **Rejected versions are kept, never served.** They are stored with their quality report for diagnosis. A failed rebuild leaves the last accepted version live.
 - **Bounded effort.** A build gets at most 2 repair rounds per stage and 40 model calls. Network failures are retried separately and do not count as repairs.
 - **A session pins a version.** Resuming a lesson means loading the same version and a position in it.
-
-## What held up and what did not
-
-**Held up**
-
-- **Names, not ids.** Once code resolved every reference, a whole class of broken plans stopped existing.
-- **Owners on failures.** Knowing which stage wrote a bad field made repairs small. It also made the build log readable: every repair has a code and an owner.
-- **Testing limits against the consumer.** The parity test is the cheapest thing we built and it found the most.
-
-**Did not hold up**
-
-- **“Built offline, never while a learner waits.”** In practice most lessons were built on demand and the learner waited about two minutes. Part 2 covers how the graph was changed so its first part could be sent while the rest was still being planned.
-- **Model repair rounds as the default fix.** In one day’s sample of 22 production builds in October, only 18% needed no repair, and a repaired build took 107 seconds against 69.5. Many rules were later settled in code instead of sending the plan back to a model.
-- **Rules as a measure of quality.** A plan can pass every rule and still teach badly. An audit of 12 production lessons in November graded the median a C. The rules guarantee a plan is well formed and drawable; whether it is a good lesson needed judges, which is also in Part 2.

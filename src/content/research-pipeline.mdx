@@ -1,4 +1,7 @@
 import { PipelineFlow } from "../components/diagrams.jsx";
+import Shot from "../components/Shot.jsx";
+import boardList from "../assets/curo/board-list.png";
+import boardSources from "../assets/curo/board-sources.png";
 
 export const meta = {
 	title:
@@ -15,6 +18,10 @@ export const meta = {
 };
 
 A learner types one line, such as “how do database indexes work”. A few minutes later they have a learning board: a topic split into phases, each phase into sections, each section written from sources that were found, read and scored for that request. This is how the pipeline behind that works, and what it took to make it dependable.
+
+<Shot src={boardList} alt="A Curo learning board on Kubernetes autoscaling: sections listed on the left, one written section open in the middle">
+A finished board. The left column is the output of the ordering stages: phases, then sections in the order they should be learned. The middle is one written section.
+</Shot>
 
 ## The problem
 
@@ -41,6 +48,10 @@ The chart leaves out three limits that code enforces. Every concept lands in exa
 Three details from this flow are worth a closer look.
 
 **The scorer rates labels, not numbers.** The scorer reads the source and the request, gives four categorical labels, and code computes the score. On a hand-read sample, the sources it picked went from 32 of 40 good under the previous scorer to 38 of 40.
+
+<Shot src={boardSources} alt="Two source cards on a Curo learning board, each with a relevance percentage">
+The sources behind one section of a board on Kubernetes autoscaling, as the learner sees them. The percentage is the score the code computed from the scorer’s labels.
+</Shot>
 
 **Ordering is a graph problem, so code solves it.** A section needs another when one of its concepts depends on one of the other’s. Those links can form cycles, because models are not careful about that. The pipeline finds the cycles (strongly connected components), keeps every prerequisite outside a cycle, and takes a topological order. On 20 real boards, sections taught before something they needed went from 38 to 0.
 
@@ -126,20 +137,3 @@ The discipline that made this safe was reproducing known bugs on purpose. The ta
 **Story 10: now fix things.** With every concern in one place, the quirks and the rate-limit faults were fixed in six small changes.
 
 All sixteen changes landed on the main branch on the same day, as a stack, after about a week of work. Two things I would repeat anywhere: design each module’s interface twice, with independent attempts, before building it, and push every story’s branch the day it is done.
-
-## What held up and what did not
-
-**Held up**
-
-- **Models judge, code computes.** Labels in, score out. Answer and distractors in, shuffled key out. Dependencies in, teaching order out. Each move from model to code produced the largest quality jumps in the pipeline.
-- **One seam for every model call, guarded by a test.** Rate-limit handling only works if nothing goes around it.
-- **A recorded safety net before a refactor.** It let sixteen changes land on a live service without a behaviour regression we know of.
-- **Deciding obvious cases in code.** For the guide, a fixed rule beat every prompt wording we tried on a small model.
-
-**Did not hold up**
-
-- **Quality fixes cost time.** Renaming every section and phase so the list reads like a course cut headings with a naming problem from 96% to 3% on 19 stored boards. It also raised the median phase-planning time from 85 seconds to 148, which needed its own follow-up to bring down. Those 19 boards also turned out to cover very few distinct requests, so the percentages are narrower evidence than they look.
-- **Scores bunch at the top.** The relevance score separates good sources from bad ones. It does not rank the good ones well: many land near 90.
-- **Board quality as a whole is unmeasured.** Each stage has its own check. There is no single measure of whether the finished board teaches the topic well.
-- **Progress is not durable.** A restart loses the live view of every task in flight.
-- **The golden test is brittle around retries.** A recording that happens to capture a rate-limit retry next to a dropped connection may not replay, so every new recording has to be replay-checked before it is trusted.

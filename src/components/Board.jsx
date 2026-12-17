@@ -25,8 +25,8 @@ const questions = [
 		ask: "How do you know it teaches well?",
 		answer:
 			"We test versions against each other without telling the judges which is which. Sometimes the new one loses.",
-		href: "#writing/the-rewritten-prompt-lost",
-		link: "Read about one that lost",
+		href: "#writing/how-curo-learned-to-teach",
+		link: "Read how we tested",
 	},
 	{
 		ask: "What did you do before Curo?",

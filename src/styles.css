@@ -352,23 +352,6 @@ section h2 {
 	text-anchor: start;
 }
 
-/* How I work */
-.habits {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 36px 40px;
-	margin: 32px 0 0;
-}
-.habits dt {
-	font-size: 21px;
-	font-weight: 600;
-}
-.habits dd {
-	margin: 6px 0 0;
-	max-width: 46ch;
-	color: var(--quiet);
-}
-
 /* Experience and education */
 .position {
 	display: grid;
@@ -458,13 +441,27 @@ section h2 {
 .layer ul {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 2px 22px;
+	gap: 10px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	font-size: 21px;
+	font-size: 17px;
 	font-weight: 500;
 	line-height: 1.4;
+}
+.layer li {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 7px 14px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+}
+.layer li svg {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	fill: currentColor;
 }
 .layer p {
 	max-width: 64ch;
@@ -559,6 +556,22 @@ section h2 {
 	min-width: 560px;
 	height: auto;
 	font-family: var(--sans);
+}
+.shot {
+	margin: 2em 0;
+}
+.shot img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+}
+.shot figcaption {
+	margin-top: 10px;
+	color: var(--quiet);
+	font-size: .88em;
+	line-height: 1.45;
 }
 .prose table {
 	width: 100%;
@@ -779,7 +792,6 @@ section h2 {
 		font-size: 20px;
 	}
 	.studies,
-	.habits,
 	.brief {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -791,7 +803,7 @@ section h2 {
 		font-size: 23px;
 	}
 	.layer ul {
-		font-size: 19px;
+		font-size: 16px;
 	}
 	.prose {
 		margin-top: 40px;

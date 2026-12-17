@@ -5,7 +5,6 @@ import CaseStudies from "./components/CaseStudies.jsx";
 import Education from "./components/Education.jsx";
 import Experience from "./components/Experience.jsx";
 import Introduction from "./components/Introduction.jsx";
-import Method from "./components/Method.jsx";
 import Resume from "./components/Resume.jsx";
 import Stack from "./components/Stack.jsx";
 import { posts } from "./content/index.js";
@@ -56,7 +55,6 @@ export default function App({ page = "", root = "./", single = false }) {
 						<Introduction />
 						<Experience />
 						<CaseStudies />
-						<Method />
 						<Stack />
 						<Education />
 					</main>

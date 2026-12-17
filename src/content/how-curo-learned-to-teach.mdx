@@ -1,20 +1,29 @@
+import Shot from "../components/Shot.jsx";
+import home from "../assets/curo/home.png";
+import planner from "../assets/curo/planner.png";
+import reading from "../assets/curo/reading.png";
+
 export const meta = {
 	title:
 		"How Curo learned to teach: the evolution of a learning product",
 	summary:
-		"Two years, six phases, from a search box to a tutor that teaches live on a whiteboard. How our idea of teaching, of the learner and of our own process changed.",
+		"Two years, six phases, from a search box to a tutor that teaches live on a whiteboard. How our idea of teaching and of the learner changed.",
 	problem:
 		"Each answer to “what does a person need in order to learn this?” turned out to be incomplete, and every new format added its own pipeline and its own failures.",
 	approach:
-		"Keep each earlier layer, move every checkable decision from a model to code, and write a rule for each failure in how we worked.",
+		"Keep each earlier layer and move every checkable decision from a model to code.",
 	result:
-		"A system that researches a topic, plans a day, writes readings, records podcasts and teaches live, with a clear list of what we got wrong.",
+		"A system that researches a topic, plans a day, writes readings, records podcasts and teaches live on a whiteboard.",
 	tools: ["TypeScript", "Python", "PostgreSQL", "Redis"],
 };
 
 Curo is a learning product built by a very small team over two years. It started as a search box that returned good links. It ended as a system that researches a topic, plans a learner’s day, writes readings, records podcasts, and teaches live on a whiteboard.
 
-This is the overview: how our idea of teaching changed, how our idea of the learner changed, and how the way we worked changed with them. Three deeper write-ups cover single systems: the [teaching execution graph](#writing/graph-models-write-code-trusts), the [tutor that performs it](#writing/tutor-talks-and-draws), and the [research pipeline](#writing/research-pipeline).
+<Shot src={home} alt="Curo’s home page: today’s threads in the middle and the learner’s topics on the right">
+The home page on one day: the current lesson, the next reading from the feed, and the learner’s topics on the right.
+</Shot>
+
+This is the overview: how our idea of teaching changed and how our idea of the learner changed. Three deeper write-ups cover single systems: the [teaching execution graph](#writing/graph-models-write-code-trusts), the [tutor that performs it](#writing/tutor-talks-and-draws), and the [research pipeline](#writing/research-pipeline).
 
 ## The question we kept asking
 
@@ -42,7 +51,7 @@ Each answer kept the ones before it. The tutor teaches from a plan that is built
 | Sep to Oct 2026 | Contracts and measurement | The second execution graph with code-checked rules, intent-based planning, one judge for every generator, the search service rebuilt, a guide that settles the request first | Models cannot be trusted with structure. Anything that must be true has to be checked by code |
 | Nov to Dec 2026 | Quality | Audits of readings, podcasts, plans, notifications and lessons. A composed lecture. Lessons that start in 30 seconds instead of 110 | Correct and well-ordered is not the same as well taught |
 
-The pace changed too. The repository saw fewer than 30 commits in most months through mid-2026, then more than 200 a month from August to November. That jump came from a change in how we worked, covered below.
+The pace changed too. The repository saw fewer than 30 commits in most months through mid-2026, then more than 200 a month from August to November. That jump came when most of the code began to be written with AI coding agents, directed and reviewed by a person.
 
 ## How our view of teaching changed
 
@@ -75,6 +84,10 @@ The ordering matters most at step 4. Our early lessons opened with the term and 
 
 **Grounded in what is known about learning.** When we designed how to match sources to a learner, we read the research first. The design that came out indexes a source by what it teaches and what it requires, and retrieves what a learner is ready for next. It also carried explicit cautions: optimise for learning and not for ease, expect knowledge to decay, treat format preference as engagement and never as a learning claim, and do not over-promise effect sizes. That design was written and reviewed but not built.
 
+<Shot src={reading} alt="A generated reading in Curo, with tabs to switch the same material to a podcast or a whiteboard lesson">
+A generated reading. The tabs at the top switch the same material to a podcast or a whiteboard lesson.
+</Shot>
+
 ## How our view of the learner changed
 
 **From a profile to a record.** At first a learner was a few fields: interests, a level, maybe a goal. Each service kept its own idea of them. In August 2026 we replaced that with one append-only ledger of everything a learner does, and projections built from it: what they have covered, what they are pursuing, where they are strong. One record, many views, and each view can be rebuilt from the events.
@@ -83,37 +96,15 @@ The ordering matters most at step 4. Our early lessons opened with the term and 
 
 **Intent has to reach selection, not just wording.** An audit of the planner showed it used the learner’s intent only to phrase card titles. What it picked was driven by format fit and feed rank. On our test environment two thirds of planned tasks were generic fallbacks. Intent-based planning was built to give intent one store, read by every service, and to make it a factor in what gets chosen.
 
+<Shot src={planner} alt="Curo’s planner for one day: a whiteboard lesson in the morning, a feed reading in the afternoon, a listening task in the evening">
+One planned day: three tasks in three formats, each in its own time slot.
+</Shot>
+
 **Signals can be noise.** We learned a learner’s format taste from abandoned tasks. When we finally looked, 918 of 929 counted abandonments were tasks the learner had never opened. The system had been learning preferences from things nobody saw. The useful signal turned out to be the opposite one: a learner choosing to open a task in a different format.
 
 **Show progress in the learner’s terms.** A radar of the domains a learner has worked in was built on top of the record. It shows position by tier, not raw points, because a number with no scale tells a learner nothing.
 
 The common thread: every time we checked an assumption about learners against the data, the assumption was at least partly wrong.
-
-## How we worked
-
-From mid-2026 most of the code was written with AI coding agents, directed and reviewed by a person. That is where the jump from a few dozen commits a month to over 300 came from. It is also where most of our process came from, because speed without rules produced confident mistakes at the same speed.
-
-Each rule below exists because of a specific failure.
-
-| Rule | The failure behind it |
-| --- | --- |
-| **Write the spec first**: purpose, inputs and outputs, data shapes, acceptance criteria | One feature went through review rounds that found 15, then 10, then 10, then 10 defects. The cause each time was code written before the design was settled |
-| **Small pieces, each reviewed before the next** | Large multi-part changes were being committed and pushed in one go, and nobody had read them |
-| **Every switch ships off** | A change that is merged is not a change that is live. Each one is turned on separately, so a bad idea costs one setting |
-| **Run real generations before opening a pull request** | A change to a generation path was merged on unit tests alone and had to be pulled back out |
-| **Measure the goal, not the proxy** | A chain of fixes each reduced repair rounds. None of them moved the thing we cared about, how soon the lesson starts |
-| **List every way a run can end** | A fix handled the success path. The failure path stranded the same data, and a reviewer found it |
-| **Split production data by the code path that produced it** | A week of output was measured as one group and a prompt was blamed. Production had already switched to a newer prompt that did not have the problem |
-| **Read the code before calling a value a bug** | Four “findings” in one review were the system doing what it was designed to do |
-| **Check the judge’s reasons, not its counts** | Two model judges once returned valid, plausible scores for 35 pairs with the same generic reason copied across all of them |
-| **Prove a test by reverting the change** | A test that still passes with the fix removed is not testing the fix |
-
-Around those rules sat a few standing practices:
-
-- **Audits.** In the last three months, one surface at a time was read end to end as a learner would see it: readings, podcasts, plans, notifications, whole lessons. Findings went onto a board with a severity and were worked through in order.
-- **Blind comparisons.** Two versions, unlabelled, judged in both orders. Several faster or cheaper options were rejected because they lost.
-- **A shared vocabulary.** Services got a short glossary of their terms and the words to avoid. It sounds minor. It removed a whole class of misunderstanding, between people and between people and agents.
-- **Decisions on record.** The larger choices were written as short decision records with the options that were rejected and why.
 
 ## The principles that survived every phase
 
@@ -125,14 +116,3 @@ The product changed shape six times. A few engineering ideas held through all of
 - **One seam per concern, guarded by a test.** One place where model calls are made. One module that reads a request. One checker for a lesson plan. A test fails if code goes around it.
 - **Change the shape of the work when you cannot make it faster.** Lessons did not start sooner because a stage got quicker. They started sooner because the first part was sent while the rest was still being built.
 - **Know your noise before you trust a number.** Most of our measures moved by a few points between identical runs. A threshold inside that range decides nothing.
-
-## What we got wrong, and what is still open
-
-- **We built breadth before depth.** For most of 2026 the answer to a quality problem was another format. Five formats, each with its own pipeline, meant five sets of failure modes and a small team spread across all of them. The quality phase came last, and it should have come sooner.
-- **We measured generation long before we measured learning.** We can say whether a lesson is well formed, on topic and in order. We cannot say whether a learner remembered it a week later. Later recall was named as the measure that matters, and the work to capture it was never built.
-- **No human ground truth.** Every quality score in this product comes from a model judge. The judges were checked against each other and against controls, but never against a panel of teachers. On our own scale, real lessons scored about 2.3 out of 5 against a hand-written 5.
-- **Personalisation was thinner than it looked.** Several signals we believed were shaping the experience were inert or were learned from noise. We found each one by auditing, not from an alert.
-- **Interaction is unfinished.** A lecture is not the best way to learn. We chose it to get explanation right first, and did not get back to the learner’s turn.
-- **Too many switches.** Shipping every change off kept production safe. It also left dozens of settings, some set only on the production machine, and made “what is live?” a question that took real work to answer.
-
-What I would take to the next thing is the order. Start with one format and one learner. Decide how you will know they learned something before you build the second feature. Put contracts and checks around the model from the first week. And read your own product’s output, as a learner, on a schedule.

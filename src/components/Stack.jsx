@@ -1,3 +1,59 @@
+import {
+	siAngular,
+	siApachekafka,
+	siBrave,
+	siBun,
+	siClickhouse,
+	siDocker,
+	siDotnet,
+	siElevenlabs,
+	siExpress,
+	siGo,
+	siGooglecloud,
+	siLivekit,
+	siNodedotjs,
+	siOpentelemetry,
+	siPosthog,
+	siPostgresql,
+	siPydantic,
+	siPython,
+	siReact,
+	siRedis,
+	siTailwindcss,
+	siTerraform,
+	siTypescript,
+	siZod,
+} from "simple-icons";
+
+// Logos by tool name. A tool without one here still gets its box, with the name alone.
+const logos = {
+	TypeScript: siTypescript,
+	Bun: siBun,
+	"Node.js": siNodedotjs,
+	Express: siExpress,
+	Python: siPython,
+	".NET": siDotnet,
+	Go: siGo,
+	PostgreSQL: siPostgresql,
+	Redis: siRedis,
+	Kafka: siApachekafka,
+	ClickHouse: siClickhouse,
+	LiveKit: siLivekit,
+	ElevenLabs: siElevenlabs,
+	"Brave Search": siBrave,
+	Zod: siZod,
+	Pydantic: siPydantic,
+	GCP: siGooglecloud,
+	Terraform: siTerraform,
+	Docker: siDocker,
+	OpenTelemetry: siOpentelemetry,
+	PostHog: siPosthog,
+	React: siReact,
+	"React Native": siReact,
+	Angular: siAngular,
+	"Tailwind CSS": siTailwindcss,
+};
+
 const layers = [
 	{
 		name: "Services",
@@ -11,8 +67,8 @@ const layers = [
 	},
 	{
 		name: "Applied AI",
-		tools: ["LLM pipelines", "Agents", "Evaluation", "Retrieval and ranking", "Embeddings", "LiveKit", "ElevenLabs"],
-		use: "Research boards, generated lessons and a voice tutor, with the evaluations that decide what ships.",
+		tools: ["OpenAI API", "LiveKit", "ElevenLabs", "Brave Search", "Zod", "Pydantic"],
+		use: "LLM pipelines, agents, retrieval and ranking, and embeddings behind research boards, generated lessons and a voice tutor. Blind evaluations decide what ships.",
 	},
 	{
 		name: "Infrastructure",
@@ -36,7 +92,14 @@ export default function Stack() {
 						<h3>{name}</h3>
 						<ul>
 							{tools.map((tool) => (
-								<li key={tool}>{tool}</li>
+								<li key={tool}>
+									{logos[tool] && (
+										<svg viewBox="0 0 24 24" aria-hidden="true">
+											<path d={logos[tool].path} />
+										</svg>
+									)}
+									{tool}
+								</li>
 							))}
 						</ul>
 						<p>{use}</p>
