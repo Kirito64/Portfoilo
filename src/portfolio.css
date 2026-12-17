@@ -105,7 +105,7 @@
 		padding: 24px 0 64px;
 	}
 	.card {
-		width: min(430px, 100vw - 48px);
+		width: min(500px, 100vw - 48px);
 		font-size: 13.5px;
 	}
 	.hello h1 {
@@ -148,6 +148,7 @@
 	}
 	.index h2 {
 		margin: 20px 0 0;
+		scroll-margin-top: 90px;
 		font-size: 12px;
 		font-weight: 400;
 		opacity: .7;
@@ -235,6 +236,40 @@
 		font-size: 16px;
 		font-weight: 500;
 		letter-spacing: -.015em;
+	}
+	/* The home page is one narrow column, in the manner of the card. */
+	.home {
+		max-width: 500px;
+		margin: 0 auto;
+	}
+	.home main > section:not(.board),
+	.home #about {
+		margin-top: 56px;
+	}
+	.home main > section h2 {
+		color: var(--quiet);
+		font-size: 12px;
+		font-weight: 400;
+		letter-spacing: 0;
+		text-transform: lowercase;
+		opacity: .7;
+	}
+	.home .position,
+	.home .layer,
+	.home .posts article {
+		padding: 14px 0;
+	}
+	.home .position-heading h3,
+	.home .layer h3,
+	.home .posts h3,
+	.home .position-heading h3 a {
+		font-size: 13.5px;
+	}
+	.home .layer ul {
+		font-size: 13px;
+	}
+	.home .github strong {
+		font-size: 13.5px;
 	}
 	.position,
 	.layer,
