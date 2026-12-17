@@ -7,9 +7,11 @@ import GitHub from "./components/GitHub.jsx";
 import Experience from "./components/Experience.jsx";
 import Introduction from "./components/Introduction.jsx";
 import Resume from "./components/Resume.jsx";
+import Stars from "./components/Stars.jsx";
 import Stack from "./components/Stack.jsx";
 import { posts } from "./content/index.js";
 import { Link, Place } from "./links.jsx";
+import { useBangalore } from "./bangalore.js";
 
 function subscribe(onChange) {
 	window.addEventListener("hashchange", onChange);
@@ -26,6 +28,7 @@ export default function App({ page = "", root = "./", single = false }) {
 		single ? post.hash === hash : page === `writing/${post.slug}/`,
 	);
 	const resume = !reading && hash === "#cv";
+	const here = useBangalore();
 	useLayoutEffect(() => {
 		// Pages with their own address already have a title and a scroll position.
 		if (reading && !single) return;
@@ -48,6 +51,7 @@ export default function App({ page = "", root = "./", single = false }) {
 	return (
 		<Place value={{ page, root, single }}>
 			<div className={resume ? "show-resume" : undefined}>
+				<Stars />
 				<SiteHeader />
 				{reading ? (
 					<Article post={reading} />
@@ -62,7 +66,7 @@ export default function App({ page = "", root = "./", single = false }) {
 					</main>
 				)}
 				<footer className="site" id="contact">
-					<p>Bangalore, India</p>
+					<p>{here ? here.greeting : "Bangalore, India"}</p>
 					<nav aria-label="Contact">
 						<a href="mailto:jatinchhangani@gmail.com">Email</a>
 						<a href="https://github.com/Kirito64">GitHub</a>
