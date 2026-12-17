@@ -1,0 +1,134 @@
+import InkDemo from "../components/InkDemo.jsx";
+
+export const meta = {
+	title: "How an AI tutor speaks and draws at the same time",
+	summary:
+		"When the tutor says “both arrows”, can the learner see them yet? Follow one drawing cue from the voice agent to the browser.",
+	problem:
+		"The agent that speaks can’t see when the browser has finished drawing what it’s talking about.",
+	approach:
+		"Attach drawing cues to sentences, and make only the actions that depend on each other wait.",
+	result:
+		"Speech starts without waiting for the pen. A pointer waits for the frame it refers to, and a slow drawing speeds up to aim for eight seconds.",
+	tools: ["Python", "TypeScript", "Canvas"],
+};
+
+> “See how both arrows land in the same bucket?”
+
+Try saying that sentence out loud while drawing two arrows. You’ll probably start drawing before you say “both”. You might even pause for a moment, pen still on the page, to let someone follow the second arrow.
+
+Now try it with someone else holding the pen. You’re on a voice call. They’re drawing in a browser. You can tell them what to draw, but you can’t see exactly when the student sees it.
+
+That’s roughly the situation our tutor is in.
+
+In [the first article](#writing/teaching-execution-graph), I followed a hash table lesson through Curo’s Teaching Execution Graph. We gave each letter its position in the alphabet. CAT and ACT both add up to 24, and dividing 24 by seven leaves a remainder of three. With seven buckets, both keys land in bucket 3.
+
+This time I want to slow down the few seconds when ACT arrives. We’ll follow the instruction from the Python agent to the browser and look at what each side actually knows about time.
+
+## What does “draw it now” mean?
+
+The learner can already see CAT pointing to bucket 3. We want to add ACT, draw the second arrow and call attention to the collision. There are several moments we could call “now”.
+
+- The agent decides which frame to show.
+- The drawing task sends that frame.
+- The browser receives the drawing instructions.
+- The pen finishes tracing the arrow on screen.
+
+The voice has its own timeline. Even if Python starts two operations in a particular order, the learner may hear the words before the browser has finished painting the diagram.
+
+It helps to ask a smaller question. **Which action actually needs to wait for which other action?**
+
+## Putting cues on sentences
+
+In one of Curo’s delivery modes, the tutor composes a teaching step as a sequence of sentences. Each sentence can carry instructions for the board. Here’s a simplified version of our example.
+
+```
+Sentence(
+    "Let's try the same letters in a different order.",
+    [ShowStep("collision", 2)],
+)
+Sentence(
+    "See how both arrows land in the same bucket?",
+    [ShowStep("collision", 3), Point("Bucket 3")],
+)
+```
+
+These are illustrative cue names. The actual composer parses cues out of generated text. The delivery loop gets an ordered list, so it doesn’t have to guess which mention of “three” should trigger a pointer.
+
+For a planned scene, the first frame is already drawn as the teaching step opens. A cue for a later frame asks the scene machinery to start drawing it. In our example, frame two introduces ACT and frame three reveals its arrow.
+
+The sentence is a useful unit because it survives changes in speaking speed. We can rewrite the first sentence, or the learner can interrupt it, without recalculating an absolute timestamp for the second arrow. The trade-off is that a sentence cue gives us no guarantee about the precise instant the word “both” will be heard.
+
+## What can run together?
+
+Look at the two cues on the second sentence. The agent asks for a new frame and then points into it. Calling those functions in order looks reasonable. But the frame function can return after scheduling a drawing task. The task may still be preparing the frame when the pointer runs.
+
+Our Python service has an optional path for tracking that handoff. The frame request returns a future. It resolves when the frame is sent, or indicates that the drawing task ended without sending it. When a pointing cue follows, the agent moves that cue and the remaining cues into a separate task.
+
+```
+# Simplified successful path
+sent = start_frame_draw(frame=3)
+schedule(mark_after_send(sent, remaining_cues))
+await speak(sentence)
+```
+
+Speech can begin while that task waits. The pointer gets a chance to follow the frame it refers to. Keeping the remaining cues together also means a later mark can’t jump ahead of the waiting pointer within that sequence.
+
+There are two limits to this arrangement. First, the wait is bounded. If the signal never comes, the task can still try the remaining cues. Second, **sent is the strongest claim the signal can make**. It tells us nothing about whether the browser has painted the arrow. We’d need a signal from the client to establish that.
+
+For a brief pointer gesture this can be a useful compromise. For an exercise that asks someone to read a number off the finished diagram, I’d want to measure when that number became visible before deciding when to ask the question.
+
+## How long does a table take to draw?
+
+Suppose we now want to show the keys, their letter sums and the buckets they land in. The tutor can say “here are the results” in a second or two. A pen that writes each character and draws every grid line has considerably more work to do.
+
+The browser has different drawing paths for compiled scenes and ordinary traced elements. I’ll switch to the traced path for the table, because we can work out its timing by hand.
+
+At the default speed, the timing model allows 38 milliseconds per non-space character. A space costs 40% of that. A stroke runs at 750 canvas pixels per second, with a minimum of 80 milliseconds. Between commands, the pen lifts for 120 milliseconds.
+
+For a reproducible example, I used a 600-pixel-wide table with three columns. Each row is 50 pixels tall. Each cell has one six-character label with no spaces. We draw each grid line as a single stroke and treat the whole table as one element.
+
+| Work for four rows | Calculation | Time |
+| --- | --- | --- |
+| Five horizontal lines | 5 × 600 ÷ 750 | 4.00 s |
+| Four vertical lines | 4 × 200 ÷ 750 | 1.07 s |
+| Twelve labels | 12 × 6 × 38 ms | 2.74 s |
+| Twenty pen lifts | 20 × 120 ms | 2.40 s |
+
+That’s about 10.2 seconds. The part I’d have underestimated is the time spent drawing absolutely nothing. There are 21 commands, so the 20 gaps between them take almost as long as all the text.
+
+We give a traced element a target of eight seconds. If the estimated duration exceeds that budget, we divide it by eight to get a speed multiplier. The four-row table runs at about 1.28 times the natural speed. A short label keeps its usual pace.
+
+<InkDemo />
+
+I checked the calculator against Curo’s timing functions for one, four and eight rows. The estimates came out to 3.56, 10.20 and 19.13 seconds before adjustment. These are calculations for a synthetic table. Actual rendering also depends on browser scheduling, and the animator keeps a minimum delay of eight milliseconds per character. Eight seconds is a target for one element, not a deadline for the whole page.
+
+## What if more ink arrives mid-stroke?
+
+While you’re watching the first line appear, the browser might receive the second and third lines. A little detail about how we store drawing state matters here. Each arriving element replaces the active drawing with a new object containing a new array.
+
+Imagine the animator starts with an array containing just the first line. If it holds onto that array while it animates, it’ll reach the end and stop. The state on screen can be behind even though every message arrived in order.
+
+The browser keeps a drawing ID and a cursor for the next element. After painting an element it reads the latest state again. If the drawing ID still matches, it looks up the cursor in the latest array. If the ID changed, a different drawing owns the work now.
+
+That distinction also matters when a learner flips back a page. The tutor’s page may still need the rest of its drawing completed offscreen. Clearing a drawing, on the other hand, should leave it cleared. The reason an animation stopped determines whether there’s work left to do.
+
+## The tab you aren’t looking at
+
+One of my favourite tests in the whiteboard code simulates a browser tab where animation frames never arrive.
+
+To understand why, imagine drawing the bucket row in a small corner of a canvas. The renderer translates the coordinate system and scales it down. When the drawing ends, it needs to restore the canvas so the next drawing can use its own coordinates.
+
+Now switch tabs halfway through a stroke. The browser can suspend animation frames. If cancellation is only checked inside the next frame callback, the old drawing can sit there holding its transform while a newer drawing wants the canvas.
+
+We make the frame wait listen for cancellation directly. When the signal fires, it cancels the pending callback and rejects the wait, giving the old task a chance to unwind immediately. The renderer also scopes placement transforms to individual frames. A separate handoff lets the next drawing wait for the previous task to release the canvas, with a 1.5-second limit.
+
+The test deliberately refuses to provide another animation frame. It can still check whether the drawing gives the canvas back. That’s a much more useful test than switching tabs manually and hoping to catch the right millisecond.
+
+## Back to bucket 3
+
+If I were reviewing a recording of this lesson, I’d pause it on the word “both”. Can I see two arrows? Is the pointer where they meet? Did I get enough time to follow the second arrow before the tutor moved on?
+
+Those questions suggest different measurements. For the first, compare audio playback with the moment the second arrow becomes visible. For the second, check which frame the pointer targeted. For the third, measure how long the completed diagram stayed on screen. A server log can help with the middle question. The other two need the learner’s side of the session.
+
+When I teach at a desk, I can glance down at my hand before I say “both”. In a voice call with a browser holding the pen, even that little glance is something we have to design.
