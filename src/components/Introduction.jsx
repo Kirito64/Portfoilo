@@ -13,13 +13,14 @@ export default function Introduction() {
 				<span aria-hidden="true">Co-founder at Curo</span>
 			</div>
 			<p>
-				I’m a software engineer in Bangalore and co-founder of{" "}
-				<a href="https://curohq.com">Curo</a>, where I build the systems behind
-				an AI tutor that talks, draws and listens.
+				I’m a software engineer in Bangalore. For about four years I’ve built
+				backend systems, first for medical scanners at Siemens Healthineers
+				and now at <a href="https://curohq.com">Curo</a>, a learning product I
+				co-founded.
 			</p>
 			<p>
-				I write about <Link href="#writing">engineering at Curo</Link>, from
-				real-time voice to evaluating what our models teach.
+				I like owning a problem end to end: designing it, running it in
+				production, and measuring whether it actually got better.
 			</p>
 			<p>
 				Away from the keyboard, I’m chasing a sub-10 solve on my{" "}
