@@ -1,0 +1,205 @@
+import { RepairLoop } from "../components/diagrams.jsx";
+
+export const meta = {
+	title:
+		"An execution graph a model can write and code can trust",
+	summary:
+		"Our first lesson graph let a language model write its structure, and it broke in eight ways. The second took structure away from the model. Part 1 of 2.",
+	problem:
+		"A model that improvises a 15-minute lesson has no plan to follow, nothing to recover to and no way to resume. A plan the model writes can be wrong in its structure.",
+	approach:
+		"Models name things and code resolves them. Every field has a producer, a consumer and a check, and a failed check goes back to the stage that owns it.",
+	result:
+		"25 blocking rules, each with an owner. One contract tested from both TypeScript and Python, which found two bugs that had been live for months.",
+	tools: ["TypeScript", "Python", "Zod", "Pydantic"],
+};
+
+*Part 1 of 2. Part 2 covers how this graph became a tutor that talks and draws.*
+
+We built a voice tutor that teaches a lesson live on a shared whiteboard. This is the story of the plan it follows: a graph written by language models and run by code. The first version let the model write the graph’s structure. The second took structure away from the model, and that is what made it reliable.
+
+## The problem
+
+A language model that improvises a 15-minute lesson in real time has three failures that no prompt fixes.
+
+- **It has no plan to follow.** It decides what comes next while speaking, so it repeats itself, teaches ahead of itself, and cannot say how much is left.
+- **It has nothing to recover to.** When a learner interrupts, or a drawing fails to appear, there is no agreed state to return to.
+- **It cannot resume.** A dropped connection loses the lesson, because the lesson only existed in the conversation.
+
+There is also a timing problem. Speech, drawing and the learner’s screen are three separate systems. The tutor must not talk about a diagram the learner cannot see yet.
+
+Our answer was to separate planning from performing. A plan is built ahead of time as a data structure. The live tutor walks that structure. We called it the Teaching Execution Graph, or TEG.
+
+## The first graph
+
+The first version, from March 2026, was a graph in the plain sense: a list of nodes, a list of edges, and an entry node.
+
+```ts
+interface TEGNode {
+  nodeId: string;
+  conceptId: string;
+  teachingOrder: number;
+  type: "TEACH" | "SHOW_VISUAL" | "QUESTION" | "APPLICATION_PROMPT"
+      | "REFLECTION" | "DECOMPRESSION" | "RETRIEVAL";
+  content: TEGNodeContent;
+  execution: {
+    blocking: boolean;
+    waitForVisual: boolean;
+    preloadNext: boolean;
+    interruptible: boolean;
+  };
+  timing: { estimatedDurationSeconds: number; cognitiveLoad: "LOW" | "MEDIUM" | "HIGH" };
+}
+
+interface TEGEdge { from: string; to: string; type: "SEQUENTIAL" | "CONDITIONAL" | "BRANCH"; condition?: string }
+
+interface TeachingExecutionGraph { nodes: TEGNode[]; edges: TEGEdge[]; entryNode: string }
+```
+
+The node type says what kind of teaching move this is. The interesting part is the `execution` block, because it answers the timing problem in data.
+
+| Flag | Question it answers |
+| --- | --- |
+| `blocking` | Must this node finish before the graph moves on? |
+| `waitForVisual` | Must the learner’s screen confirm the drawing before the tutor speaks about it? |
+| `preloadNext` | Should the runtime prepare the next node while this one is being taught? |
+| `interruptible` | May the learner cut in during this node? |
+
+Each flag exists because of a specific live failure. `waitForVisual` stops the tutor describing a diagram that has not rendered. `preloadNext` hides the model’s thinking time inside the current node’s speech.
+
+## Running the graph
+
+The runtime was split so that walking the graph and deciding how to teach were separate jobs. The graph module’s own header says it: “Pure graph navigation and node injection, no pedagogy, no learner state decisions.”
+
+- **Graph runtime.** Holds the current node, the visited list, and resolves the next node by following the outgoing edge. A session can start at any node id, which is how a dropped lesson resumes.
+- **Node executors.** One per kind of node: concept, reflection, application, decompression. Each knows how to perform its kind and nothing about the graph.
+- **Prefetch manager.** Keeps a cache of prepared plans keyed by node id and fills it in the background for the node that comes next.
+- **Adaptive injector.** Decides when a learner needs a remedial step. It asks the graph runtime to splice a new node in: the current node’s edge is re-pointed at the new node, and a new edge carries on to the original target.
+
+Node completion was tracked in code from the start. Each node had three flags (intro done, visual walkthrough done, summary done), and the comment on that class reads: “LLM node\_complete is advisory only, real state lives here.” That one line is the idea the whole second version grew from.
+
+## What broke
+
+The graph ran real lessons for six months. The failures had one thing in common: somewhere, the model was trusted with structure.
+
+| What we saw | Cause | What it told us |
+| --- | --- | --- |
+| The graph stalled with nowhere to go | A missing edge after a node was injected at run time. The runtime grew a fallback that advances by `teachingOrder` when no edge exists | Edges and order were two sources of truth, and they drifted |
+| A node never ended | The voice model was the only thing that could say “this node is done”. We added a per-node clock that nudges, then forces the advance | Completion cannot depend on the model noticing it has finished |
+| The opening took about 45 seconds | The planner gave the first node a concept that covered three later ones. The author taught ahead, tripped a scope check, and a repair pass tried and failed to narrow it | A structural mistake upstream cannot be repaired downstream |
+| A planned image never appeared | The plan told the model to call the show-image tool. The log shows the instruction given 8 times and the tool called 0 times | Anything that must happen should be done by code |
+| The same image, when it did get planned, was deleted | A repair step in the tutor did not know the new “image” form and dropped it | Builder and runtime disagreed about what was valid, and the runtime won silently |
+| A 204-character equation reached the board as 148 characters ending mid-symbol | Equations travelled as notes, and notes were clipped to 150 characters | A silent trim is worse than a rejection |
+| Trees lost every node after the tenth | One limit said 15, an earlier helper cut the list to 10 | Limits lived in several places and nobody tested them together |
+| Good lessons were rejected | Checks based on word overlap between sections flagged normal teaching | A check must be exact or it must not block |
+
+By August the plan was already written as beats and adapted onto the node graph for the tutor to run. The graph had become a translation layer over a different idea. In September we wrote that idea down as a contract.
+
+## The redesign
+
+The second version started from four rules, written before any code.
+
+1. **Every field names its producer, its consumer and its check.** The producer is a build stage or code. The consumer is a named function in the tutor. A field that nothing reads at run time is not in the graph; data that only helps evaluation goes in a separate quality report.
+2. **Models never write ids, order or cross-references.** A model names things: a concept, a visual, a position. Code resolves every name and rejects the plan if one does not resolve.
+3. **Geometry belongs to the compiler.** The plan says what a visual contains and what it is for. The runtime decides position, size and page layout.
+4. **An accepted version never changes.** A session pins one version, so nothing shifts under the tutor mid-lesson.
+
+Rule 2 changes what the graph is. There is no longer a list of nodes and a list of edges for a model to get wrong.
+
+```ts
+interface TegV2 {
+  contractVersion: "teg/v2";
+  tegVersionId: string;        // minted by code
+  key: { sectionId: string; contentHash: string; levelBand: LevelBand };  // code
+  lesson: LessonContract;      // objective, scope, depth
+  concepts: ConceptModel;      // concepts with prerequisites, misconceptions, examples
+  arc: TeachingArc;            // the order of teaching moves
+  beats: Beat[];               // ordered; one new concept each
+  board: BoardPlan;            // pages, each spanning consecutive beats
+  visuals: VisualObject[];     // one typed shape per visual form
+}
+```
+
+The graph is still there. It moved from stored edges into relations that code can check exactly:
+
+| Relation | Rule |
+| --- | --- |
+| Concept to concept | The prerequisite graph has no cycle |
+| Concept to beat | Every concept is the new concept of exactly one beat |
+| Beat to earlier beats | A beat’s prerequisites are all taught by earlier beats |
+| Visual to page | Each visual has exactly one home page and is shown by at least one beat |
+| Page to beats | A page spans consecutive beats, and pages are in lesson order |
+| Question to answer | A question a beat opens is resolved by a later beat, with a visual on the board |
+
+Order is the position in the `beats` array, so there is nothing to drift. Fields the old graph asked a model for (ids, order, what a beat builds on, what it must not preview, what counts as complete) are now derived in code after the model has finished.
+
+Two smaller decisions mattered as much:
+
+- **The schema shown to the model carries no length or count limits.** Structured output does not reliably honour them. Limits are enforced after parsing, and a violation becomes a named repair, never a silent trim.
+- **Branching was removed on purpose.** Lessons were lecture-only at the time, so a beat’s interaction kind is fixed to “none”. The field stays in the schema for when that changes.
+
+## Checks that route repairs
+
+The old pipeline had one answer to a bad plan: regenerate it. The new one treats a failed check as a message to a specific author.
+
+Every rule is a pure function over the plan, and every failure it reports names the stage that owns the fix. The checker reports all failures, not just the first. There are 25 blocking rules today. A few examples:
+
+| Rule | What it checks | Owner |
+| --- | --- | --- |
+| Names resolve | Every reference to a concept, example or visual resolves, and names are unique | Whichever stage wrote the reference |
+| No forward dependency | A beat’s prerequisites are taught earlier | Lesson plan |
+| Visuals placed | Each visual has one home page and is shown by a beat | Visuals |
+| Narration alignment | Every element a beat points at exists in a visual that is on screen during that beat | Beat author |
+| Text integrity | No control characters or broken escapes in any string | Stage that wrote the field |
+| Derived consistency | Fields that code derives agree with their rule | Code: the build stops with an error, because this is our bug, not the model’s |
+
+<RepairLoop />
+
+A repair goes to the earliest stage that owns a failure, with only its own failures and its previous output. Then only what depends on that stage is re-run:
+
+| Repaired stage | Re-run afterwards |
+| --- | --- |
+| Curriculum | Lesson plan, visuals, all beat authors |
+| Lesson plan | Visuals, all beat authors |
+| Visuals | Only beat authors whose visible visuals changed |
+| Beat author | Nothing else |
+
+The text integrity rule shows why exact checks beat prompt advice. A LaTeX `\tau` was arriving as a tab character followed by “au”, corrupted in transit. No instruction to the model would have fixed that. A rule that rejects control characters caught it at build time and named the stage to redo.
+
+## One contract, two languages
+
+The builder is TypeScript and the tutor is Python. In the first version each had its own idea of what was valid, and the tutor’s won silently at run time. The second version has one contract package that both sides test against.
+
+- **Shapes.** Strict Zod schemas on the builder side and Pydantic models on the tutor side. A shared fixture lesson must survive TypeScript to JSON to Python to JSON without losing anything, and a second fixture holds one example of every visual form.
+- **One limits file.** `limits.json` is the only place a size limit is written: how many steps a flow may have, how long a label may be, how many visuals a beat may show.
+- **A parity test that runs the tutor’s real code.** The rule is that a visual within the limits must pass through the tutor’s board code unchanged: no truncation, no clamping, no downgrade. A Python test builds the largest visual each form allows and runs it through that code. Raising a limit past what the tutor can draw fails the test.
+- **Checks that use the real renderer.** Every equation is parsed with the same maths library and options the whiteboard uses, so invalid maths is rejected at build time. Equations are also measured in a browser and must fit 604 by 400 pixels on the board.
+- **A render verdict.** The last gate runs the tutor’s own layout code over the whole plan and fails if the tutor would have to split, shrink or move anything.
+
+The rules themselves live in TypeScript only. The builder owns acceptance and the tutor only ever loads accepted versions, so duplicating the rules in Python would create a second source of truth. Each rule has a passing fixture and a failing one, and removing the rule must make the failing fixture’s test fail.
+
+Writing the parity test paid for itself at once. It is how we found the clipped equations and the vanishing tree nodes listed above, both of which had been live for months.
+
+## Lifecycle
+
+A plan is a versioned artifact, not a message.
+
+- **Identity.** The cache key is the section, a hash of its content, the learner’s level band and the contract version. Editing the source or changing the contract produces a new version.
+- **States.** A version is a draft until it is accepted or rejected. Accepting needs every blocking rule and the critic’s threshold to pass.
+- **Rejected versions are kept, never served.** They are stored with their quality report for diagnosis. A failed rebuild leaves the last accepted version live.
+- **Bounded effort.** A build gets at most 2 repair rounds per stage and 40 model calls. Network failures are retried separately and do not count as repairs.
+- **A session pins a version.** Resuming a lesson means loading the same version and a position in it.
+
+## What held up and what did not
+
+**Held up**
+
+- **Names, not ids.** Once code resolved every reference, a whole class of broken plans stopped existing.
+- **Owners on failures.** Knowing which stage wrote a bad field made repairs small. It also made the build log readable: every repair has a code and an owner.
+- **Testing limits against the consumer.** The parity test is the cheapest thing we built and it found the most.
+
+**Did not hold up**
+
+- **“Built offline, never while a learner waits.”** In practice most lessons were built on demand and the learner waited about two minutes. Part 2 covers how the graph was changed so its first part could be sent while the rest was still being planned.
+- **Model repair rounds as the default fix.** In one day’s sample of 22 production builds in October, only 18% needed no repair, and a repaired build took 107 seconds against 69.5. Many rules were later settled in code instead of sending the plan back to a model.
+- **Rules as a measure of quality.** A plan can pass every rule and still teach badly. An audit of 12 production lessons in November graded the median a C. The rules guarantee a plan is well formed and drawable; whether it is a good lesson needed judges, which is also in Part 2.
