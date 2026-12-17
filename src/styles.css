@@ -1,7 +1,14 @@
 @font-face {
-	font-family: "Familjen Grotesk";
-	src: url("@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2") format("woff2");
-	font-weight: 400 700;
+	font-family: "JetBrains Mono";
+	src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+	font-weight: 100 800;
+	font-display: swap;
+}
+/* Only the name is set in pixels. */
+@font-face {
+	font-family: "Pixelify Sans";
+	src: url("@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2") format("woff2");
+	font-weight: 700;
 	font-display: swap;
 }
 @font-face {
@@ -33,7 +40,8 @@
 	--line: #c4dcd5;
 	/* The second marker. Only ever marks an interruption or a way back. */
 	--marker: #d2450f;
-	--sans: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+	--sans: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+	--pixel: "Pixelify Sans", var(--sans);
 	--serif: "Literata", Georgia, serif;
 	--hand: "Shantell Sans", "Comic Sans MS", cursive;
 	--gutter: clamp(20px, 5vw, 48px);
@@ -502,7 +510,7 @@ section h2 {
 .prose {
 	max-width: 680px;
 	margin: 56px auto 0;
-	font: 400 19px / 1.7 var(--serif);
+	font: 400 15.5px / 1.8 var(--sans);
 	overflow-wrap: break-word;
 }
 .prose > * {
@@ -576,7 +584,7 @@ section h2 {
 .prose table {
 	width: 100%;
 	border-collapse: collapse;
-	font: 400 16px / 1.45 var(--sans);
+	font: 400 14.5px / 1.5 var(--sans);
 	font-variant-numeric: tabular-nums;
 	text-align: left;
 }
@@ -622,7 +630,7 @@ section h2 {
 	padding: 24px;
 	border-radius: 14px;
 	background: var(--mint);
-	font: 400 17px / 1.5 var(--sans);
+	font: 400 15px / 1.55 var(--sans);
 }
 .top,
 #beats,

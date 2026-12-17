@@ -8,7 +8,6 @@
 		--green: #86c7ff;
 		--mint: #222d37;
 		--marker: #f3b584;
-		--sans: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
 		--column: minmax(135px, 1fr) minmax(0, 3fr);
 	}
 	:root[data-theme="light"] {
@@ -24,7 +23,7 @@
 	body {
 		max-width: 768px;
 		padding: 0 24px;
-		font-size: 16px;
+		font-size: 14.5px;
 		line-height: 1.68;
 	}
 	header.site,
@@ -40,13 +39,13 @@
 	header.site {
 		padding: 13px 0;
 		justify-content: flex-start;
-		font-size: 15px;
+		font-size: 13.5px;
 		flex-wrap: nowrap;
 	}
 	header.site > a {
 		margin-right: auto;
 		color: var(--ink);
-		font-size: 16px;
+		font-size: 14.5px;
 		font-weight: 600;
 	}
 	header.site > a span,
@@ -95,15 +94,13 @@
 		margin-top: 65px;
 	}
 	.hello h1 {
-		font-size: 22px;
-		line-height: 1.4;
-		letter-spacing: -.025em;
-		font-weight: 500;
+		font: 700 56px / 1 var(--pixel);
+		letter-spacing: 0;
 	}
 	.hello .tagline {
 		margin: 4px 0 26px;
 		color: var(--green);
-		font-size: 18px;
+		font-size: 16px;
 		font-weight: 500;
 		letter-spacing: -.01em;
 	}
@@ -111,7 +108,7 @@
 		color: var(--quiet);
 		margin-top: 13px;
 		max-width: 65ch;
-		font-size: 17px;
+		font-size: 15.5px;
 	}
 	.hello p a,
 	.puzzle {
@@ -144,7 +141,7 @@
 		padding: 5px 15px;
 		border: 1px solid var(--line);
 		color: var(--ink);
-		font-size: 15px;
+		font-size: 13.5px;
 		display: flex;
 		gap: 10px;
 		align-items: center;
@@ -173,7 +170,7 @@
 	}
 	main > section h2 {
 		color: var(--ink);
-		font-size: 18px;
+		font-size: 16px;
 		font-weight: 500;
 		letter-spacing: -.015em;
 	}
@@ -183,7 +180,7 @@
 		margin: 0;
 		padding: 22px 0;
 		border-bottom: 1px solid var(--line);
-		font-size: 15px;
+		font-size: 13.5px;
 		color: var(--quiet);
 	}
 	.position,
@@ -204,7 +201,7 @@
 	.layer h3,
 	.posts h3,
 	.position-heading h3 a {
-		font-size: 17px;
+		font-size: 15.5px;
 		color: var(--ink);
 		margin: 0;
 		font-weight: 500;
@@ -213,7 +210,7 @@
 	.position-heading p,
 	.position-heading p + p {
 		margin: 0;
-		font-size: 14px;
+		font-size: 12.5px;
 	}
 	.position-heading p + p {
 		margin-left: auto;
@@ -223,7 +220,7 @@
 	}
 	summary {
 		cursor: pointer;
-		font-size: 14px;
+		font-size: 12.5px;
 		color: var(--green);
 		width: fit-content;
 		margin-top: 10px;
@@ -242,7 +239,7 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		font-size: 16px;
+		font-size: 14.5px;
 	}
 	.open i {
 		width: 8px;
@@ -254,22 +251,22 @@
 	.posts .stat {
 		margin-top: 8px;
 		color: var(--quiet);
-		font-size: 14px;
+		font-size: 12.5px;
 	}
 	.posts .stat strong {
 		margin-right: 4px;
 		color: var(--green);
-		font-size: 17px;
+		font-size: 15.5px;
 		font-weight: 600;
 		letter-spacing: -.01em;
 	}
 	.github p {
 		color: var(--quiet);
-		font-size: 15px;
+		font-size: 13.5px;
 	}
 	.github strong {
 		color: var(--ink);
-		font-size: 17px;
+		font-size: 15.5px;
 	}
 	.calendar {
 		display: grid;
@@ -329,7 +326,7 @@
 		max-width: 64ch;
 	}
 	.posts small {
-		font-size: 13px;
+		font-size: 11.5px;
 		color: var(--green);
 	}
 	.showcase {
@@ -348,22 +345,22 @@
 	}
 	.layer ul {
 		color: var(--ink);
-		font-size: 16px;
+		font-size: 14.5px;
 	}
 	.layer p {
-		font-size: 15px;
+		font-size: 13.5px;
 	}
 	.layer {
 		border-top: 0;
 	}
 	.layer ul {
 		margin: 8px 0;
-		font-size: 15px;
+		font-size: 13.5px;
 		gap: 8px;
 		color: var(--green);
 	}
 	footer.site {
-		font-size: 14px;
+		font-size: 12.5px;
 		justify-content: space-between;
 		margin-top: 62px;
 	}
@@ -371,7 +368,7 @@
 		flex-wrap: wrap;
 	}
 	.essay > header h1 {
-		font-size: clamp(30px, 5vw, 44px);
+		font-size: clamp(24px, 4vw, 34px);
 	}
 	.prose pre {
 		background: #112433;
@@ -427,13 +424,13 @@
 	}
 	header.site nav {
 		gap: 13px;
-		font-size: 14px;
+		font-size: 12.5px;
 	}
 	.hello {
 		margin-top: 46px;
 	}
 	.hello p {
-		font-size: 16px;
+		font-size: 14.5px;
 	}
 	.position-heading p + p {
 		margin-left: 0;

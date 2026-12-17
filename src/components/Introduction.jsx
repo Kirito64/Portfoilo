@@ -3,7 +3,7 @@ import { Link } from "../links.jsx";
 export default function Introduction() {
 	return (
 		<div className="hello">
-			<h1>Hey, I’m Jatin.</h1>
+			<h1 aria-label="Jatin Chhangani">jatin</h1>
 			<p className="tagline">
 				backend engineer · LLM systems in TypeScript, Python &amp; PostgreSQL
 			</p>
