@@ -121,7 +121,7 @@ export default function CaseStudies() {
 				</div>
 			</div>
 			<div className={grid ? "posts showcase" : "posts"}>
-				{posts.map(({ slug, hash, title, summary, tools }) => (
+				{posts.map(({ slug, hash, title, summary, stat, tools }) => (
 					<article key={slug}>
 						<Link href={hash}>
 							{grid && (
@@ -137,6 +137,9 @@ export default function CaseStudies() {
 								{title} <span aria-hidden="true">↗</span>
 							</h3>
 							<p>{summary}</p>
+							<p className="stat">
+								<strong>{stat[0]}</strong> {stat[1]}
+							</p>
 							<small>{tools.slice(0, 4).join(" · ")}</small>
 						</Link>
 					</article>

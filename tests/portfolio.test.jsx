@@ -30,14 +30,15 @@ const checkLinks = (html, from) => {
 
 test("navigation resolves and the résumé renders", () => {
 	expect(home).toContain('id="cv"');
-	expect(home).toContain("Reduced data ingestion time.");
+	expect(home).toContain("6 hours to 30 minutes");
 	checkLinks(home, "");
 });
 
-test("experience covers both roles and leaves ingestion details in the résumé", () => {
+test("experience covers both roles and never names the internal Siemens tool", () => {
 	expect(main).toContain("AI learning companion");
 	expect(main).toContain("Molecular Imaging Data Analytics");
-	expect(main).not.toMatch(/ingestion|PRISM/i);
+	expect(main).toContain("6 hours to 30 minutes");
+	expect(home).not.toMatch(/PRISM/i);
 });
 
 test("the home page shows experience, then case studies, stack and education", () => {

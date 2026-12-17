@@ -94,7 +94,11 @@ export default function Resume() {
 				</em>
 			</p>
 			<ul>
-				<li>Reduced data ingestion time.</li>
+				<li>
+					Cut data ingestion from 6 hours to 30 minutes (about 92%) for a
+					graph-based system that selects the relevant tests for each code
+					change in continuous integration builds.
+				</li>
 			</ul>
 			<h3>Siemens Healthineers — Intern</h3>
 			<p>2022 – 2023 · Bangalore</p>

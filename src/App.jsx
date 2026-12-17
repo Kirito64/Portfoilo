@@ -3,6 +3,7 @@ import { useLayoutEffect, useSyncExternalStore } from "react";
 import Article from "./components/Article.jsx";
 import CaseStudies from "./components/CaseStudies.jsx";
 import Education from "./components/Education.jsx";
+import GitHub from "./components/GitHub.jsx";
 import Experience from "./components/Experience.jsx";
 import Introduction from "./components/Introduction.jsx";
 import Resume from "./components/Resume.jsx";
@@ -56,6 +57,7 @@ export default function App({ page = "", root = "./", single = false }) {
 						<Experience />
 						<CaseStudies />
 						<Stack />
+						<GitHub />
 						<Education />
 					</main>
 				)}

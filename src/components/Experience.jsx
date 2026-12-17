@@ -79,8 +79,8 @@ export default function Experience() {
 					<p>2022 to February 2026</p>
 				</div>
 				<p>
-					I worked on scanner diagnostics and data analysis for PET and SPECT
-					imaging systems.
+					I built diagnostic tools for PET and SPECT scanners, and cut the data
+					ingestion behind a test-selection system from 6 hours to 30 minutes.
 				</p>
 				<details>
 					<summary>My time at Siemens</summary>
@@ -95,6 +95,12 @@ export default function Experience() {
 							later became a senior engineer. I built software for diagnosing
 							scanner issues and tools that helped engineers interpret device
 							telemetry and test software changes.
+						</p>
+						<p>
+							One of those was a graph-based system that picks the tests
+							relevant to each code change in continuous integration builds.
+							Its data ingestion took about 6 hours, too slow to keep up with
+							the builds. I brought it down to 30 minutes, a cut of about 92%.
 						</p>
 					</div>
 				</details>
