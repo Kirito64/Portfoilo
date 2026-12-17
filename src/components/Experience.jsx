@@ -26,7 +26,7 @@ export default function Experience() {
 					I built and run the backend for an AI learning companion used by 1,000
 					people, from research and lesson planning to live voice sessions.
 				</p>
-				<details>
+				<details open>
 					<summary>Engineering at Curo</summary>
 					<div className="position-body">
 						<p>
@@ -82,7 +82,7 @@ export default function Experience() {
 					I built diagnostic tools for PET and SPECT scanners, and cut the data
 					ingestion behind a test-selection system from 6 hours to 30 minutes.
 				</p>
-				<details>
+				<details open>
 					<summary>My time at Siemens</summary>
 					<div className="position-body">
 						<p>

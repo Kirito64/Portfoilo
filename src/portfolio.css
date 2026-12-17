@@ -90,25 +90,87 @@
 		background: var(--line);
 		color: var(--ink);
 	}
+	.sky {
+		position: fixed;
+		z-index: -1;
+		inset: 0;
+		width: 100vw;
+		height: 100vh;
+		pointer-events: none;
+	}
 	.hello {
-		margin-top: 65px;
+		min-height: calc(100vh - 56px);
+		display: grid;
+		place-content: center;
+		padding: 24px 0 64px;
+	}
+	.card {
+		width: min(430px, 100vw - 48px);
+		font-size: 13.5px;
 	}
 	.hello h1 {
-		font: 700 56px / 1 var(--pixel);
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		margin-bottom: 16px;
+		font: 700 34px / 1 var(--pixel);
 		letter-spacing: 0;
 	}
-	.hello .tagline {
-		margin: 4px 0 26px;
-		color: var(--green);
-		font-size: 16px;
-		font-weight: 500;
-		letter-spacing: -.01em;
+	.roles {
+		display: grid;
+		grid-template-columns: 46px 1fr;
+		gap: 10px 0;
+		margin: 0 0 18px;
+	}
+	.roles dt,
+	.roles small,
+	.index h2 {
+		color: var(--quiet);
+	}
+	.roles dt {
+		opacity: .7;
+	}
+	.roles dd {
+		margin: 0;
+	}
+	.roles small {
+		display: block;
+		font-size: 12.5px;
 	}
 	.hello p {
+		margin: 0;
 		color: var(--quiet);
-		margin-top: 13px;
-		max-width: 65ch;
-		font-size: 15.5px;
+		font-size: 13.5px;
+	}
+	.index {
+		display: grid;
+		margin: 6px 0 22px;
+	}
+	.index h2 {
+		margin: 20px 0 0;
+		font-size: 12px;
+		font-weight: 400;
+		opacity: .7;
+	}
+	.index a {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--line);
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.index a b {
+		color: var(--green);
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.index a span {
+		color: var(--quiet);
+	}
+	.index a:hover {
+		color: var(--green);
 	}
 	.hello p a,
 	.puzzle {
@@ -178,7 +240,7 @@
 	.layer,
 	.posts article {
 		margin: 0;
-		padding: 22px 0;
+		padding: 16px 0;
 		border-bottom: 1px solid var(--line);
 		font-size: 13.5px;
 		color: var(--quiet);
@@ -213,7 +275,11 @@
 		font-size: 12.5px;
 	}
 	.position-heading p + p {
-		margin-left: auto;
+		flex: 1;
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+		white-space: nowrap;
 	}
 	.position > p {
 		max-width: 61ch;
@@ -235,30 +301,57 @@
 	.month {
 		margin: 20px 0;
 	}
-	.hello .open {
+	.status {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 10px;
-		font-size: 14.5px;
+		gap: 4px 10px;
 	}
-	.open i {
+	.hello .status {
+		font-size: 12px;
+		opacity: .85;
+	}
+	.status i {
 		width: 8px;
 		height: 8px;
 		border-radius: 50%;
 		background: #3fb86b;
 		box-shadow: 0 0 0 3px color-mix(in srgb, #3fb86b 25%, transparent);
 	}
-	.posts .stat {
-		margin-top: 8px;
-		color: var(--quiet);
-		font-size: 12.5px;
+	.status span:not(:last-child)::after {
+		content: "/";
+		margin-left: 10px;
+		color: var(--line);
 	}
-	.posts .stat strong {
-		margin-right: 4px;
+	.cube {
+		display: grid;
+		grid-template-columns: repeat(3, 9px);
+		gap: 2px;
+		padding: 3px;
+		border: 0;
+		border-radius: 4px;
+		background: #111;
+		cursor: pointer;
+	}
+	.cube i {
+		height: 9px;
+		border-radius: 1px;
+	}
+	.cube:active {
+		transform: rotate(90deg);
+	}
+	.posts h3 i,
+	.position-heading p + p::before {
+		content: "";
+		flex: 1;
+		min-width: 24px;
+		border-bottom: 2px dotted var(--line);
+		transform: translateY(-4px);
+	}
+	.posts h3 b {
 		color: var(--green);
-		font-size: 15.5px;
-		font-weight: 600;
-		letter-spacing: -.01em;
+		font-weight: 500;
+		white-space: nowrap;
 	}
 	.github p {
 		color: var(--quiet);
@@ -313,12 +406,9 @@
 	}
 	.posts h3 {
 		display: flex;
-		justify-content: space-between;
-		gap: 16px;
+		align-items: baseline;
+		gap: 12px;
 		line-height: 1.4;
-	}
-	.posts span {
-		color: var(--quiet);
 	}
 	.posts p {
 		margin: 6px 0;
