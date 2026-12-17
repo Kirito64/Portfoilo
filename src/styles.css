@@ -549,6 +549,17 @@ section h2 {
 	margin: 1.8em 0;
 	overflow: auto;
 }
+.diagram {
+	margin: 1.8em 0;
+	overflow-x: auto;
+}
+.diagram svg {
+	display: block;
+	width: 100%;
+	min-width: 560px;
+	height: auto;
+	font-family: var(--sans);
+}
 .prose table {
 	width: 100%;
 	border-collapse: collapse;

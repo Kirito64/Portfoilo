@@ -1,0 +1,191 @@
+import { BeatFlow } from "../components/diagrams.jsx";
+
+export const meta = {
+	title:
+		"Teaching from the graph: a tutor that talks and draws in step",
+	summary:
+		"A plan is not a lesson. How one model call writes an idea with board cues, code performs it, and the first part of a lesson is sent while the rest is still being planned. Part 2 of 2.",
+	problem:
+		"Speech and drawing drifted apart when a voice model had to remember to call tools between sentences, and a learner waited about two minutes for the first real teaching.",
+	approach:
+		"One model call writes each idea with inline board cues and code performs it sentence by sentence. The opening and first concept are built and sent before the rest.",
+	result:
+		"The first two beats were sent at 26 to 34 seconds in 7 of 8 runs, against 107 to 114 seconds before. Total build time stayed about the same.",
+	tools: ["Python", "TypeScript", "LiveKit", "Redis"],
+};
+
+*Part 2 of 2. [Part 1](#writing/graph-models-write-code-trusts) covers the graph itself: how models write it and code checks it.*
+
+Part 1 ended with a plan that is well formed: every name resolves, every visual fits the board, every version is immutable. This part is about the harder half. A plan is not a lesson. Something has to speak it, draw it, and keep the two in step, live, for one learner.
+
+## What a lesson needs from the graph
+
+A beat in the graph is deliberately not a script. It carries what the tutor needs to teach one idea, and nothing about wording.
+
+| The beat gives the tutor | Written by | Used for |
+| --- | --- | --- |
+| One new concept and the purpose of the beat | A model | What this idea is for |
+| 2 to 5 outline points, each optionally pointing at a part of a visual | A model | The facts the explanation rests on |
+| Which visuals to show, on which page | Code, from the visual plan | What goes on the board |
+| What counts as finished: required visuals and points | Code | When the tutor may move on |
+| What it builds on, and what it must not preview | Code | Keeping ideas in order |
+
+The last three rows are derived by code after the models finish. The tutor never has to trust a model’s claim about what is on the board or what comes later.
+
+Three problems remained, and they are the three main sections below:
+
+1. **Drawing.** Turning “a flow with five steps” into ink that fits a 1600 by 900 board.
+2. **Timing.** Making the drawing appear with the sentence that needs it.
+3. **Waiting.** Building the graph took about two minutes, and the learner was waiting.
+
+## The board is part of the plan
+
+The board is planned in pages. A page has a goal, a layout intent, and the visuals drawn on it in reveal order. A page spans consecutive beats, so turning the page is a planned event, not something the tutor decides mid-sentence.
+
+```ts
+type LayoutIntent = "single_focus" | "side_by_side" | "sequence" | "top_down" | "hub_and_spokes";
+
+interface Page {
+  goal: string;             // what this page must make obvious
+  layout: LayoutIntent;
+  objects: string[];        // visuals drawn here, in reveal order
+  carriedOver: string[];    // visuals from earlier pages shown again
+}
+```
+
+Each visual is one typed shape per form: note, table, flow, loop, tree, graph, curve, equation, code, and about a dozen more. There is no catch-all visual with optional fields. A flow has steps. A tree has nodes with parents. An equation is one expression.
+
+The model never writes a coordinate. A compiler in the tutor turns the plan into drawing scripts:
+
+- **Layout intent becomes regions.** “Side by side” with two visuals means left and right. The table of regions is indexed by intent and by how many visuals share the page, because a page of three needs three regions or the third collides.
+- **A beat starts a new board** when it is the first beat on its page.
+- **Each visual is drawn once**, in the first beat that shows it. A later beat that refers back re-shows it instead of drawing a duplicate.
+
+The render check from Part 1 runs this same compiler at build time. So a plan is only accepted if the tutor’s real layout code can place everything without shrinking, splitting or overlapping. The board the learner sees is the board that was checked.
+
+We learned one thing the hard way here. Where the model had been allowed to write positions (free-form figures), ten evenly spaced points overlapped even with four-character labels. The fix was not a better prompt. It was to cap figures at six points and let the render check have the final word.
+
+## Performing a beat
+
+The first design gave the voice model tools: show this visual, point at that part, say it has finished. The model spoke a line, decided whether to call a tool, spoke another line. Timing depended on the model remembering to act between sentences. It often did not, which is the “told 8 times, called 0 times” failure from Part 1.
+
+The second design removes that decision from the live loop. For each beat, one model call writes everything the tutor will say for that idea, with board cues placed inline in the text.
+
+```text
+A cafe takes orders at one till. [show: order_queue]
+Every new order joins the back of the line. [point: back]
+So who gets served next? [pause]
+The one who has waited longest. [point: front]
+```
+
+*(An illustration of the format, not a real lesson.)*
+
+<BeatFlow />
+
+Code then performs it. A parser splits the text into sentences and attaches each cue to the sentence that follows it. A delivery loop speaks one sentence at a time and fires that sentence’s cues as it starts. The model that writes the idea never touches the board, and nothing rewords the text between writing and speaking.
+
+The cue language is small on purpose:
+
+| Cue | What it does | What code checks |
+| --- | --- | --- |
+| `[show: key]` | Draws a planned visual | The key must be one the beat lists |
+| `[show: key step n]` | Draws the next step of a scene built in stages | Step 1 is already up when the idea starts |
+| `[point: label]` | Points at a part of what is on the board | The label must be one of the listed parts |
+| `[write: ...]`, `[circle: ...]`, `[underline: ...]` | Hand marks made while talking | Numbers not in the lesson are dropped; at most 4 marks per idea; a hand mark never turns the page |
+| `[pause]`, `[beat]`, `[slow]` | Rhythm: stops of different lengths, a slower line | Never spoken |
+
+This is the same rule as Part 1, applied to live speech: the model names things, and code resolves or drops them.
+
+A few details decide whether it feels like a person teaching:
+
+- **Speech never waits for the board.** A cue fires while its sentence is said. A cue that fails is logged and the sentence goes on.
+- **Interruptions.** If the learner cuts in, an ordinary conversational reply answers them. Delivery waits for the exchange to end, says the interrupted sentence again, and carries on. The next idea is written again so it knows about the exchange.
+- **A fallback for every exit.** If the composed idea is not ready within 12 seconds, or anything fails before the first sentence, the beat falls back to the older turn-by-turn voice.
+- **Writing ahead.** The next idea starts being written when its beat arrives, not when the current one ends. Before that change, a beat that arrived mid-opening left 11 to 15 seconds of silence.
+- **Rhythm.** The first composed lessons had a 0.13 second gap after every sentence. The feedback was that it “feels like a train”. Pause marks with gaps of 0.35, 0.6 and 1.2 seconds, and a second’s stop after a drawing, fixed that.
+
+## Holding the tutor to the graph
+
+The graph decides when a beat is finished, not the tutor.
+
+- **Required visuals are a hard gate.** A beat lists the visuals it must show. If the tutor tries to move on with one still undrawn, the advance is refused with a hint naming what to show. After a fixed number of refusals the lesson advances anyway and logs it, so a stuck visual cannot freeze a lesson.
+- **Required points are a soft check.** Coverage of outline points is logged, not enforced. We chose that on purpose at sign-off: a wrong hard gate on wording would stall real lessons.
+- **A clock per beat.** A beat that runs long is nudged to wrap up, then advanced. Only time spent actively teaching counts, so a learner’s question does not eat the budget.
+- **Do not preview.** Code gives each beat the list of concepts that later beats introduce, so the tutor is told what not to explain yet.
+- **Resume.** A session pins one version of the graph and a position in it. A learner who drops and returns picks up at the same beat, whatever the age of the session.
+
+Every one of these has the same shape: a rule that can be checked exactly is enforced by code, and a rule that needs judgment is logged and looked at later.
+
+## Sending the graph before it is finished
+
+Part 1’s contract said graphs are built offline and never while a learner waits. Real usage disagreed. Most lessons were asked for on the spot, and a learner waited for the second beat (the first real teaching) for about two minutes.
+
+The build was a chain: curriculum, scenario, lesson plan, visuals, then one author per beat. Every stage covered every concept before the first beat was written. Over a week of production builds, the first beat author started at a median of 103 seconds.
+
+Speeding up stages did not work. A cheaper setting for one stage saved 5 seconds and lost a blind quality comparison 9 to 6. Asking another stage for less output made it think longer and finish no sooner. So we changed the shape of the build instead.
+
+**The observation.** In 40 of 40 stored lessons, the first teaching beat introduced the curriculum’s first concept. The opening and the first concept never depended on how the rest of the lesson was planned.
+
+**The change.** The graph is built in two parts:
+
+- **The head** is the opening and the first concept. It is planned on its own, through the same stages and the same checks, and sent to the tutor.
+- **The tail** is every other concept and the closing. It is built while the head is being taught.
+
+Three things made this safe:
+
+1. **Checks are split by what they need.** Some rules can only be met by a whole lesson (“the last beat is a synthesis”, “every example is used”). For a head, those failures are held and re-checked when the tail arrives. Rules a head can meet are enforced at once.
+2. **A sent beat is frozen.** The tail is planned around the head and may not change it. In live checks no sent head beat changed.
+3. **There is always a complete lesson.** If the tail fails, the lesson ends as the head: a short, valid lesson, not an error.
+
+Before building it we measured whether the tail could arrive in time. In production the first concept was taught for 80 to 170 seconds, longer than the tail takes to build.
+
+**The result.** In a live check on three sections, the first two beats were sent at 26 to 34 seconds in 7 of 8 runs, against 107 to 114 seconds without the change. Total build time was about the same. The work did not get faster; the learner stopped waiting for it.
+
+One case needed a follow-up. Lessons whose first concept is a process (drawn as a scene in stages) were skipped by the first version, about 8 of 48 lessons. A second change let the head carry exactly one scene. Its first production lesson was rejected by a check that the new head could not pass, which took one more fix: the concept gets a single beat that walks the whole scene.
+
+## Testing a live tutor without a learner
+
+A lesson is a 10 to 15 minute real-time session with a voice, a room and a whiteboard. Running real ones gave about 13 lessons an hour. That is too slow to try an idea, see it fail and try the next.
+
+So we built a harness that runs the tutor’s real entry point against a fake room on a virtual clock.
+
+- **What is fake:** the room, the audio (speech is timed, not synthesised), and idle time. Waits are skipped.
+- **What stays real:** every model call, the board compiler, the drawing dispatch, retries and their timing.
+- **What comes out:** the full record of what was said and drawn, and screenshots made by replaying the drawing stream into the real whiteboard client under a fake clock.
+
+A lesson runs in about a minute and a half. Twelve lessons ran in six minutes at four in parallel.
+
+We validated it against live runs before trusting it. On 12 builds, every board and speech measure was within noise of the live numbers. The overall lesson score came out 0.21 lower, so the rule became: compare harness runs with harness runs, and confirm any score claim live.
+
+Two habits came with it:
+
+- **Every switch ships off.** Each change sits behind its own setting, is merged off, and is turned on separately. A bad idea costs one setting, not a rollback.
+- **Every test is proven by reverting the change.** For each behaviour, a script undoes the code change and confirms the test fails. A test that still passes with the fix removed proves nothing.
+
+## Judging lessons
+
+Part 1’s rules prove a plan is well formed. They say nothing about whether it teaches well. For that we used model judges, and most of the work was in not fooling ourselves.
+
+- **The judge has to see what the learner saw.** Our board score sat at a median of 0.42 in production and looked like a drawing problem. It was mostly a measurement problem: the judge was shown anchor ids and page plumbing, not the content on the board. We changed the record to carry what each visual actually showed. On four test lessons judged both ways, the score went from 0.67 to 0.72 and the judge’s reasons began quoting the board.
+- **Blind pairs, in both orders.** To compare two versions, a judge sees the same idea from each, unlabelled, and the pair is run again with the order swapped. Several speed-ups were rejected this way after they lost on quality.
+- **An absolute scale, with controls.** A 1 to 5 scale was calibrated with two controls: a hand-written excellent beat, which scored 5, and the plan simply read aloud. Real lessons scored about 2.3. So did the plan read aloud. That was the most useful number of the project: the tutor’s speech was the outline with connecting words. It is one of the reasons the composer above exists.
+- **Simulated listeners for the opening.** Eight persona listeners heard four minutes of each lesson and said when they would leave. With the old opening, 4% were still listening at two minutes. After streaming the opening and bridging the wait for the first concept, 46% were. These are model personas, harsh in absolute terms, so the numbers are a comparison and not a forecast.
+- **Count noise first.** Single-beat scores moved by about 0.3 between identical runs. A change smaller than that was not reported as a change.
+
+One limit is worth stating plainly. There are no human grades for whole lessons anywhere in this work. The judges agree with each other and quote real lines, but they were never checked against a panel of teachers.
+
+## What held up and what did not
+
+**Held up**
+
+- **One call writes, code performs.** Moving the model out of the sentence-by-sentence loop fixed timing, removed rewording, and made a lesson reproducible from its text.
+- **A small cue language with checked names.** The same idea as the graph contract, and it carried over without change.
+- **Changing the shape of the build, not its speed.** Head first cut the wait from about 110 seconds to about 30 without making any stage faster.
+- **A fast harness, validated against live.** It took us from 13 lessons an hour to 12 in six minutes.
+
+**Did not hold up**
+
+- **Quality is still the open problem.** On our own scale real lessons sat near 2.3 of 5 against a hand-written 5. The system teaches correctly and in order. It does not yet teach like a good teacher.
+- **A feature that reported success and did nothing.** From the day composing went live until we caught it, every production opening was composed from the topic name alone, because the composer’s brief never read the opening the plan had written. Nothing failed. The opening was just generic. We found it by reading the code path, not from a metric.
+- **Too many switches.** Dozens of settings, several set only on the production machine, made it hard to say what was live. A deploy checklist that compares merged switches with the machine’s settings came late.
+- **No human ground truth.** Every quality claim here rests on model judges.
