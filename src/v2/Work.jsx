@@ -12,7 +12,7 @@ export default function Work() {
 			<h2 id="curo">
 				<Link href="https://curohq.com/">Curo</Link>
 			</h2>
-			<small>Co-founder, Engineering · Mid 2025 to present</small>
+			<small>Co-founder · Engineering · Mid 2025 to present</small>
 			<p>
 				When we started Curo, you’d tell us what you wanted to learn and
 				we’d give you a list of good links. I’m very good at opening twelve
@@ -20,12 +20,12 @@ export default function Work() {
 			</p>
 			<p>
 				So I built a system that reads through the sources, works out which
-				ideas depend on each other and puts the lessons in order. Curo picks
-				a topic for the day. You can read about it, listen to a podcast or
+				ideas depend on each other and puts the lessons in order. Each day,
+				Curo gives you the next one. You can read about it, listen to a podcast or
 				talk it through with a tutor on a whiteboard.
 			</p>
 			<p>
-				I’ve been responsible for the backend since the first commit. I went
+				I’ve owned the backend since the first commit. I went
 				full-time in February 2026, the same month I left Siemens. We’ve
 				reached 1,000 users and started a paid pilot with an enterprise customer.
 			</p>
@@ -37,14 +37,14 @@ export default function Work() {
 			</p>
 			<p>
 				That was going to be the tutor’s next example. While you were
-				listening, it wrote the explanation. If we answer your question and
+				listening, it had already written that part. If we answer your question and
 				carry on with the script, you get to hear the answer twice.
 			</p>
 			<p>
 				I built the tutor to keep the drawing, answer you and pick up at the
 				start of the sentence you interrupted. We throw away the next
 				explanation and write it again with your question in mind. Sometimes
-				we pay for a paragraph nobody hears. That buys us a shorter pause
+				we pay for a paragraph nobody hears. That buys you a shorter pause
 				when you let the tutor finish.
 			</p>
 			<p>
@@ -73,7 +73,7 @@ export default function Work() {
 				costs, including those paragraphs nobody hears.
 			</p>
 			<p id="replay">
-				The tutor gets homework too. I built a way to replay real sessions so I can give
+				The tutor sits exams too. I built a way to replay real sessions so I can give
 				two versions the same awkward question. Another model compares the
 				lessons without knowing which version wrote which one. We use that
 				comparison to decide whether to ship a new prompt or model.
