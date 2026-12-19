@@ -22,7 +22,7 @@ import { posts } from "./content/index.js";
 const home = {
 	active: "index",
 	title: "Backend systems and applied AI",
-	description: "I’m a backend engineer, currently building Curo, which turns any topic into a daily study plan. When I have a hunch about how something works, I write just enough code to see if I’m right.",
+	description: "I’m a backend engineer, currently building Curo, the startup I co-founded to turn any topic into a daily study plan. When I have a hunch about how something works, I write just enough code to see if I’m right.",
 	element: <Home />,
 };
 export const pages = [

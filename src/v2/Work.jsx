@@ -90,8 +90,16 @@ export default function Work() {
 			<p>
 				One system picked which tests to run
 				after a code change. The idea was to save time. Loading the data
-				it needed to make that decision took six hours. I got it down to
-				30 minutes.
+				it needed to make that decision took six hours. I put a Kafka queue
+				between the ingestion server and a pool of parallel workers, each
+				taking several files at a time, processing them and writing them to
+				the database. Loading dropped to 30 minutes, and we spent much less
+				on the servers running the workers.
+			</p>
+			<p>
+				It was finally fast enough for nightly builds. Each night’s build
+				could run only the tests it needed, instead of the full suite,
+				which took 12 hours in one of our repositories.
 			</p>
 			<h2 id="education">IIIT Nagpur</h2>
 			<small>B.Tech, Computer Science and Engineering · 2019 to 2023</small>

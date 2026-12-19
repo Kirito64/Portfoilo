@@ -6,8 +6,8 @@ function Introduction() {
 	return (
 		<>
 			<p>
-				I’m a backend engineer, currently building Curo, which turns any
-				topic into a daily study plan.
+				I’m a backend engineer, currently building Curo, the startup I
+				co-founded to turn any topic into a daily study plan.
 			</p>
 			<p>
 				When I have a hunch about how something works, I write just enough
@@ -53,7 +53,8 @@ export default function Home({ baseline }) {
 					I went from studying PET and SPECT scanner data as an intern to
 					building diagnostic tools as a senior engineer. Our test selection
 					tool used to spend six hours loading data. I got that down to
-					30 minutes.
+					30 minutes, fast enough that every nightly build could run only
+					the tests it needed instead of a 12-hour suite.
 				</p>
 				<Link className="more" href="/work">
 					Work history and education →
