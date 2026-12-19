@@ -478,7 +478,9 @@ section h2 {
 
 /* Case study page */
 .essay > header {
-	padding: 44px 0 36px;
+	max-width: 680px;
+	margin: auto;
+	padding: 44px 0 0;
 }
 .essay > header h1 {
 	max-width: 18ch;
@@ -491,25 +493,9 @@ section h2 {
 	margin-top: 18px;
 	color: var(--quiet);
 }
-.brief {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 26px 48px;
-	margin: 0;
-	padding: 28px 32px 30px;
-	border-radius: 14px;
-	background: var(--mint);
-}
-.brief dt {
-	color: var(--green);
-	font-weight: 600;
-}
-.brief dd {
-	margin: 2px 0 0;
-}
 .prose {
 	max-width: 680px;
-	margin: 56px auto 0;
+	margin: 28px auto 0;
 	font: 400 15.5px / 1.8 var(--sans);
 	overflow-wrap: break-word;
 }
@@ -574,6 +560,16 @@ section h2 {
 	height: auto;
 	border: 1px solid var(--line);
 	border-radius: 12px;
+}
+/* Show the complete task cards in the centre column of the two Home captures. */
+.home-tasks img {
+	aspect-ratio: 944 / 505;
+	object-fit: cover;
+	object-position: 36.8% 37.1%;
+}
+.home-tasks img + img {
+	margin-top: 12px;
+	object-position: 36.8% 54.8%;
 }
 .shot figcaption {
 	margin-top: 10px;
@@ -799,13 +795,8 @@ section h2 {
 		flex-basis: 100%;
 		font-size: 20px;
 	}
-	.studies,
-	.brief {
+	.studies {
 		grid-template-columns: minmax(0, 1fr);
-	}
-	.brief {
-		gap: 18px;
-		padding: 22px;
 	}
 	.studies h3 {
 		font-size: 23px;

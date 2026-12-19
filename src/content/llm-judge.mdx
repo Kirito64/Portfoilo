@@ -1,0 +1,61 @@
+import Judge from "../experiments/Judge.jsx";
+import { studies } from "../experiments/series.js";
+
+export const meta = studies[1];
+
+At Curo, I use a model to help compare two versions of a lesson. There’s a question I’d like to be able to answer before I take its advice. Would it still pick the same explanation if I’d pasted it in second?
+
+I tried a small experiment on my laptop. You can have the judge’s job for a minute.
+
+## Which answer would you give a learner?
+
+Pick an answer or call it a tie. Then you’ll see the model’s two recorded decisions. I’ve kept the letters on your screen fixed so you can follow the same answer as it moves. Your choices stay on this page and disappear when you reload.
+
+<div id="experiment" data-study="judge"><Judge /></div>
+
+The first question is about cache hits. A 95% hit rate still leaves room for five slow misses in every hundred requests. Plenty of room for a miserable p99.
+
+The judge picked the first answer it saw. I swapped the answers. It picked the first one again.
+
+## Perfectly repeatable
+
+I wrote 60 pairs of answers. Twenty had a factual error in one answer, twenty involved a judgement call, and twenty said roughly the same thing at different lengths. I expected the factual ones to give the judge the least trouble.
+
+I ran Google’s FLAN-T5 Small locally on CPU. This was a separate pilot with hand-written answers. The model got the question, the two answers and a request to prefer correctness, relevance and clarity. I took the highest-scoring first token among A, B and C, with C reserved for a tie.
+
+Each pair appeared in both orders. I ran each order ten times with the same settings. That gave me 120 initial decisions and 1,080 repeats. **All 1,080 repeats agreed with the first decision for that input.**
+
+If I’d stopped there, I’d have been delighted with the judge.
+
+## Then I swapped the answers
+
+I compared the first decision in each order, tracking which *text* won. An answer that moved from A to B and still won counted as the same decision.
+
+| Answer pairs | Same verdict | Other answer won | To or from a tie |
+| --- | ---: | ---: | ---: |
+| Factual checks | 15 | 4 | 1 |
+| Close calls | 8 | 9 | 3 |
+| Short and long versions | 13 | 7 | 0 |
+| **Total** | **36** | **20** | **4** |
+
+The verdict changed on **24 of 60 pairs**. I was right that factual checks would change less often. I was rather less pleased when I compared them with the answer key.
+
+Across the 20 factual questions shown both ways, the judge picked the correct answer 10 times, the wrong answer 15 times and a tie 15 times. It could be extremely consistent about getting the wrong answer.
+
+## Maybe it likes the letter A
+
+Swapping the answers changes two things. The first answer moves down a line, and it gets a different letter. I’d accidentally given myself two explanations for the result.
+
+So I kept both texts exactly where they were and switched just the labels. The top answer now said B and the bottom one said A. I did this once for each of the 120 presentations.
+
+When A was first, it won 56 times. When A was second, it won **102 times**. Relabelling alone changed which text won or whether the judge called a tie in 65 of the 120 presentations.
+
+That’s how I ended up running 1,320 comparisons to learn that the alphabet deserved a little more of my attention.
+
+## Would I let it ship a prompt?
+
+I wouldn’t give this judge the deciding vote. This was one small model, one rubric and a choice between three tokens. I still need a separate test for any model I use on real lessons.
+
+I’d start with a handful of examples where I know one answer is wrong. Then I’d run both orders, switch the letters independently and read the disagreements myself. I’d also read a few of the unanimous decisions.
+
+One question asked how many attempts you get with an initial request and three retries. In both orders, the judge picked three.

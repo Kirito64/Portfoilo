@@ -7,42 +7,40 @@ export default function Introduction() {
 	return (
 		<div className="hello">
 			<div className="card">
-				<h1 aria-label="Jatin Chhangani">
+				<h1>
 					<Cube />
-					jatin
+					Jatin Chhangani
 				</h1>
-				<dl className="roles">
-					<dt>now</dt>
-					<dd>
-						Co-founder, engineering @ <a href="https://curohq.com">Curo</a>
-						<small>
-							Built the backend for a learning companion used by 1,000 people.
-						</small>
-					</dd>
-					<dt>prev</dt>
-					<dd>
-						Senior engineer @ Siemens Healthineers
-						<small>Cut data ingestion from 6 hours to 30 minutes.</small>
-					</dd>
-				</dl>
 				<p>
-					Backend engineer, 4 years in. Most recently I built AI systems end
-					to end: LLM pipelines, agents, retrieval and real-time voice.
+					I’m a backend engineer and co-founder of{" "}
+					<a href="https://curohq.com">Curo</a>, an AI learning companion.
+					I built its voice tutor. You can stop it halfway through drawing
+					a diagram, ask what an arrow means and pick up where you left off.
 				</p>
+				<p>
+					Before Curo, I worked on tools for diagnosing PET and SPECT
+					scanner problems at Siemens Healthineers.
+				</p>
+				<p>
+					I’m also trying to solve a Rubik’s Cube in under 10 seconds.
+					I built a <Link href="#projects">trainer</Link> to figure out
+					where I’m losing time.
+				</p>
+				<Status />
 				<nav className="index" aria-label="On this page">
-					<h2 id="writing">writing</h2>
-					{posts.map(({ slug, hash, title, short, stat }) => (
-						<Link key={slug} href={hash}>
-							{short ?? title}
-							<b>{stat[0]}</b>
+					<h2 id="writing">Writing</h2>
+					{posts.map(({ slug, hash, title, summary }) => (
+						<Link key={slug} className="story" href={hash}>
+							{title}
+							<span>{summary}</span>
 						</Link>
 					))}
-					<h2>more</h2>
+					<h2>More</h2>
 					<Link href="#about">
 						Experience <span aria-hidden="true">↓</span>
 					</Link>
-					<Link href="#stack">
-						What I build with <span aria-hidden="true">↓</span>
+					<Link href="#projects">
+						Side projects <span aria-hidden="true">↓</span>
 					</Link>
 					<Link href="#cv">
 						Résumé <span aria-hidden="true">→</span>
@@ -51,7 +49,6 @@ export default function Introduction() {
 						Say hi <span aria-hidden="true">@</span>
 					</a>
 				</nav>
-				<Status />
 			</div>
 		</div>
 	);

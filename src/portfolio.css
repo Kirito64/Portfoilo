@@ -99,10 +99,9 @@
 		pointer-events: none;
 	}
 	.hello {
-		min-height: calc(100vh - 56px);
 		display: grid;
 		place-content: center;
-		padding: 24px 0 64px;
+		padding: 40px 0 0;
 	}
 	.card {
 		width: min(500px, 100vw - 48px);
@@ -113,34 +112,16 @@
 		align-items: center;
 		gap: 14px;
 		margin-bottom: 16px;
-		font: 700 34px / 1 var(--pixel);
+		font: 700 clamp(24px, 7vw, 34px) / 1 var(--pixel);
 		letter-spacing: 0;
-	}
-	.roles {
-		display: grid;
-		grid-template-columns: 46px 1fr;
-		gap: 10px 0;
-		margin: 0 0 18px;
-	}
-	.roles dt,
-	.roles small,
-	.index h2 {
-		color: var(--quiet);
-	}
-	.roles dt {
-		opacity: .7;
-	}
-	.roles dd {
-		margin: 0;
-	}
-	.roles small {
-		display: block;
-		font-size: 12.5px;
 	}
 	.hello p {
 		margin: 0;
 		color: var(--quiet);
 		font-size: 13.5px;
+	}
+	.hello p + p {
+		margin-top: 12px;
 	}
 	.index {
 		display: grid;
@@ -149,6 +130,8 @@
 	.index h2 {
 		margin: 20px 0 0;
 		scroll-margin-top: 90px;
+		color: var(--quiet);
+		text-transform: lowercase;
 		font-size: 12px;
 		font-weight: 400;
 		opacity: .7;
@@ -162,10 +145,15 @@
 		color: var(--ink);
 		text-decoration: none;
 	}
-	.index a b {
-		color: var(--green);
+	.index .story {
+		display: block;
 		font-weight: 500;
-		white-space: nowrap;
+	}
+	.story span {
+		display: block;
+		margin-top: 3px;
+		font-size: 12.5px;
+		font-weight: 400;
 	}
 	.index a span {
 		color: var(--quiet);
@@ -493,7 +481,9 @@
 		flex-wrap: wrap;
 	}
 	.essay > header h1 {
+		max-width: 30ch;
 		font-size: clamp(24px, 4vw, 34px);
+		line-height: 1.16;
 	}
 	.prose pre {
 		background: #112433;
@@ -552,7 +542,7 @@
 		font-size: 12.5px;
 	}
 	.hello {
-		margin-top: 46px;
+		padding-top: 24px;
 	}
 	.hello p {
 		font-size: 14.5px;

@@ -1,78 +1,52 @@
 import { expect, test } from "bun:test";
-import { renderToStaticMarkup } from "react-dom/server";
-import App from "../src/App";
 import { inkTiming } from "../src/components/InkDemo.jsx";
 import { posts } from "../src/content/index.js";
-import { fill } from "../src/site.js";
+import { render } from "../src/render.jsx";
+import { metadata, styles } from "../src/site.js";
+const page = (slug) => render("/writing/" + slug);
 
-const home = renderToStaticMarkup(<App />);
-const main = home.split("</main>")[0];
-const address = (slug) => `writing/${slug}/`;
-const page = (slug) =>
-	renderToStaticMarkup(<App page={address(slug)} root="../../" />);
-
-// Follows every link the way a browser would: it must reach a page we build,
-// and a section link must match exactly one element on that page.
-const built = { "": home };
-for (const { slug } of posts) built[address(slug)] = page(slug);
-const checkLinks = (html, from) => {
-	const origin = "https://example.com/some/folder/";
-	for (const [, href] of html.matchAll(/<a\b[^>]* href="([^"]+)"/g)) {
-		const url = new URL(href, origin + from);
-		if (url.origin !== "https://example.com") continue;
-		expect(url.href).toStartWith(origin);
-		const target = built[url.pathname.slice("/some/folder/".length)];
-		expect(target, href).toBeDefined();
-		if (url.hash)
-			expect(target.split(` id="${url.hash.slice(1)}"`)).toHaveLength(2);
-	}
-};
-
-test("navigation resolves and the résumé renders", () => {
-	expect(home).toContain('id="cv"');
-	expect(home).toContain("6 hours to 30 minutes");
-	checkLinks(home, "");
+test("work covers both roles and keeps private project names out", () => {
+	const work = render("/work");
+	expect(work).toContain("Curo");
+	expect(work).toContain("Siemens Healthineers");
+	expect(work).not.toMatch(/PRISM/i);
+	const home = render("/");
+	expect(home.indexOf('id="work"')).toBeLessThan(home.indexOf('id="writing"'));
 });
 
-test("experience covers both roles and never names the internal Siemens tool", () => {
-	expect(main).toContain("AI learning companion");
-	expect(main).toContain("Molecular Imaging Data Analytics");
-	expect(main).toContain("6 hours to 30 minutes");
-	expect(home).not.toMatch(/PRISM/i);
-});
-
-test("the home page lists the case studies first, then experience, stack and education", () => {
-	expect(main).toMatch(
-		/id="writing".*experience-heading.*Curo’s home feed.*stack-heading.*education-heading/s,
-	);
-});
-
-test.each(posts)("$slug is linked from home and complete", (post) => {
-	expect(home).toContain(`href="./writing/${post.slug}/"`);
-	for (const field of ["title", "summary", "problem", "approach", "result"])
-		expect(post[field]).toBeTruthy();
-	expect(post.tools.length).toBeGreaterThan(0);
+test.each(posts)("$slug is reachable and complete", (post) => {
 	const html = page(post.slug);
+	const listing = render("/writing");
+	expect(listing).toContain('href="/writing/' + post.slug + '"');
+	expect(post.summary).toBeTruthy();
 	expect(html).toContain(post.title);
-	expect(html).toContain(post.problem);
-	expect(html).toContain('href="../../#writing"');
-	checkLinks(html, address(post.slug));
+	expect(html).toMatch(/class="prose"><p>.+<h2>/s);
+	expect(html).toContain("<article><h1>");
+	expect(styles({ path: "/writing/" + post.slug, article: true })).toEqual([
+		"/style.css",
+		"/article.css",
+	]);
+});
+test("metadata escapes titles and uses the public address", () => {
+	const info = { path: "/writing/a", title: 'A "$&" <b>', article: true };
+	expect(metadata(info)).toContain("A &quot;$&amp;&quot; &lt;b>");
+	expect(metadata(info)).not.toContain("canonical");
+	expect(metadata(info, "https://example.com/")).toContain('href="https://example.com/writing/a"');
 });
 
-test("the offline copy keeps every address inside one file", () => {
-	const single = renderToStaticMarkup(<App single />);
-	for (const { hash } of posts) expect(single).toContain(`href="${hash}"`);
-	expect(single).not.toContain('href="./');
+test("the tutor walkthrough and demo prompts lead to the right examples", () => {
+	expect(page("tutor-talks-and-draws")).toContain('aria-label="Interactive lesson example"');
+	expect(page("graph-models-write-code-trusts")).toContain("15 nodes");
+	expect(page("how-curo-learned-to-teach")).toContain("918 had never been opened");
+	expect(page("research-pipeline")).toContain("twelve requests");
 });
 
-test("each page gets its own title and preview, with a full address once there is a site", () => {
-	const template = '<!--head--><div id="root"></div>';
-	const info = { page: "writing/a/", title: 'A "$&" <b>', description: "d", type: "article" };
-	const html = fill(template, info, { root: "../../", site: "https://example.com/", body: "<p>$1</p>" });
-	expect(html).toContain("<title>A &quot;$&amp;&quot; &lt;b></title>");
-	expect(html).toContain('href="https://example.com/writing/a/"');
-	expect(html).toContain('data-page="writing/a/" data-root="../../"><p>$1</p></div>');
-	expect(fill(template, info, { root: "./" })).not.toContain("canonical");
+test("personal projects link to the source and stay separate from the résumé", () => {
+	for (const repo of ["CFOP-Trainer", "CHIP-8-Emulator", "CPPNN", "AI-Project-Chess-Engine"]) {
+		const url = `https://github.com/Kirito64/${repo}`;
+		expect(render("/projects")).toContain(url);
+		expect(render("/resume")).not.toContain(url);
+	}
 });
 
 test("case studies publish no internal addresses or account ids", () => {

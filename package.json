@@ -6,14 +6,16 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/prerender.js",
-    "standalone": "bun run build && vite build --mode standalone --outDir node_modules/.standalone && node scripts/standalone.js",
+    "standalone": "vite build && node scripts/prerender.js && node scripts/standalone.js",
     "preview": "vite preview",
     "test": "bun test",
     "contributions": "node scripts/contributions.js"
   },
   "dependencies": {
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "react-router-dom": "7",
+    "three": "0.185.0"
   },
   "devDependencies": {
     "@fontsource-variable/familjen-grotesk": "5.3.1",

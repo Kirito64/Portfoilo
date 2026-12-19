@@ -1,0 +1,20 @@
+
+/* Homepage draft only. baseline.html keeps the previous entrance. */
+.welcome{min-height:calc(100svh - 66px);display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;padding:8px 0 25px}
+.welcome #stage{width:100%;height:clamp(220px,calc(100svh - 440px),440px);margin:0 0 16px;flex:none}
+.welcome p{max-width:535px;margin:0 0 11px;text-wrap:pretty}
+.welcome .enter{font:600 14px var(--sans);display:inline-flex;gap:9px;align-items:center;margin-top:9px;padding:8px 0;color:#344e3d;text-decoration:none}
+.enter span{font-size:19px}
+.enter:hover{text-decoration:underline}
+#work{border-top:1px solid var(--edge)}
+#work h2{margin-top:38px}
+
+@media(max-width:680px){
+ .welcome{min-height:calc(100svh - 60px)}
+ .welcome #stage{height:clamp(170px,calc(100svh - 535px),350px)}
+ .home .welcome h1{font-size:clamp(24px,7.9vw,37px)}
+ .welcome p{font-size:15px;line-height:1.55}
+}
+@media(prefers-reduced-motion:reduce){html:has(.welcome){scroll-behavior:auto!important}}
+
+.home .welcome h1{margin-bottom:20px}

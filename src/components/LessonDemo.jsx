@@ -14,7 +14,7 @@ const steps = [
 	[
 		2,
 		"“Where did twenty-four come from?”",
-		"The board stays put. The tutor explains that C is 3, A is 1 and T is 20. The prepared version of b03 is discarded.",
+		"The board stays put. The tutor explains that C is 3, A is 1 and T is 20. It sets aside the explanation it had prepared for step 3.",
 	],
 	[
 		2,
@@ -44,6 +44,14 @@ const steps = [
 ];
 
 export default function LessonDemo() {
+	return (
+		<div id="lesson-demo">
+			<LessonSteps />
+		</div>
+	);
+}
+
+export function LessonSteps() {
 	const [index, setIndex] = useState(0);
 	const [beat, title, explanation] = steps[index];
 	const activeBucket = index === 0 ? null : index === 7 ? 5 : 3;
@@ -62,7 +70,7 @@ export default function LessonDemo() {
 						aria-current={n === beat ? "step" : undefined}
 						className={n === beat ? "on" : ""}
 					>
-						b0{n}
+						0{n}
 					</span>
 				))}
 			</div>

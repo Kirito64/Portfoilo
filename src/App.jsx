@@ -1,83 +1,140 @@
-import SiteHeader from "./components/SiteHeader.jsx";
-import { useLayoutEffect, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef } from "react";
+import {
+	Routes,
+	Route,
+	Link,
+	Navigate,
+	useLocation,
+	useNavigationType,
+	useNavigate,
+} from "react-router-dom";
+import Layout from "./v2/Layout.jsx";
+import Home from "./v2/Home.jsx";
+import Projects from "./v2/Projects.jsx";
+import Work from "./v2/Work.jsx";
+import { Writing, Essay } from "./v2/Writing.jsx";
+import { essays } from "./v2/essays.js";
+import { mountCompanion } from "./v2/companion.js";
 import Article from "./components/Article.jsx";
-import Education from "./components/Education.jsx";
-import GitHub from "./components/GitHub.jsx";
-import Experience from "./components/Experience.jsx";
-import Introduction from "./components/Introduction.jsx";
 import Resume from "./components/Resume.jsx";
-import Stars from "./components/Stars.jsx";
-import Stack from "./components/Stack.jsx";
 import { posts } from "./content/index.js";
-import { Link, Place } from "./links.jsx";
-import { useBangalore } from "./bangalore.js";
 
-function subscribe(onChange) {
-	window.addEventListener("hashchange", onChange);
-	return () => window.removeEventListener("hashchange", onChange);
+const home = {
+	active: "index",
+	title: "Backend systems and applied AI",
+	description: "I build software. Most of my work is in backend systems and applied AI. When I have a hunch about how something works, I like to write just enough code to see if I’m right.",
+	element: <Home />,
+};
+export const pages = [
+	{ ...home, path: "/" },
+	{ ...home, path: "/baseline", element: <Home baseline /> },
+	{ path: "/work", active: "work", title: "Work", element: <Work /> },
+	{ path: "/projects", active: "projects", title: "Projects", element: <Projects /> },
+	{ path: "/writing", active: "writing", title: "Writing", element: <Writing /> },
+	{
+		path: "/resume",
+		title: "Résumé",
+		element: (
+			<div className="home show-resume">
+				<Resume back="/" />
+			</div>
+		),
+	},
+	...essays.map((essay) => ({
+		path: `/writing/${essay.slug}/short`,
+		active: "writing",
+		title: essay.title,
+		description: essay.summary,
+		element: <Essay essay={essay} />,
+	})),
+	...posts.map((post) => ({
+		path: `/writing/${post.slug}`,
+		active: "writing",
+		title: post.title,
+		description: post.summary,
+		article: true,
+		element: <Article post={post} />,
+	})),
+];
+
+export const aliases = Object.fromEntries(
+	pages
+		.filter(page => !page.article)
+		.map(({ path }) => [(path === "/" ? "/index" : path.replace(/\/short$/, "")) + ".html", path]),
+);
+const bookmarks = { "#cv": "/resume", "#about": "/work", "#stack": "/work#running" };
+
+export function canonicalPath({ pathname, hash }) {
+	const path = pathname.replace(/\/+$/, "") || "/";
+	const clean = aliases[path] || path;
+	if (clean === "/" && Object.hasOwn(bookmarks, hash)) return bookmarks[hash];
+	return clean + hash;
 }
 
-export default function App({ page = "", root = "./", single = false }) {
-	const hash = useSyncExternalStore(
-		subscribe,
-		() => window.location.hash,
-		() => "",
-	);
-	const reading = posts.find((post) =>
-		single ? post.hash === hash : page === `writing/${post.slug}/`,
-	);
-	const resume = !reading && hash === "#cv";
-	const here = useBangalore();
+function Page({ page }) {
+	const navigate = useNavigate();
+	const navigation = useRef(navigate);
+	navigation.current = navigate;
+	const { path, active, element } = page;
 	useLayoutEffect(() => {
-		// Pages with their own address already have a title and a scroll position.
-		if (reading && !single) return;
-		if (reading) {
-			const homeTitle = document.title;
-			document.title = reading.title + " · Jatin Chhangani";
-			window.scrollTo(0, 0);
-			return () => {
-				document.title = homeTitle;
-			};
-		}
-		if (resume) {
-			window.scrollTo(0, 0);
-			return;
-		}
-		const id = hash.slice(1);
-		if (id) document.getElementById(id)?.scrollIntoView();
-	}, [hash, reading, resume, single]);
+		document.body.className = active === "index" ? "home" : active ? "reader" : "";
+		if (active) return mountCompanion(path, (to) => navigation.current(to));
+	}, [path, active]);
+	return active ? <Layout active={active}>{element}</Layout> : element;
+}
 
+const positions = new Map();
+function Scroll() {
+	const { hash, key, pathname } = useLocation();
+	const action = useNavigationType();
+	useLayoutEffect(() => {
+		const target = document.getElementById(hash.slice(1));
+		const smooth =
+			pathname === "/" &&
+			hash === "#work" &&
+			action === "PUSH" &&
+			!document.body.classList.contains("still") &&
+			!matchMedia("(prefers-reduced-motion: reduce)").matches;
+		if (action === "POP" && positions.has(key)) window.scrollTo(0, positions.get(key));
+		else if (target && hash !== "#top") {
+			target.scrollIntoView({ behavior: smooth ? "smooth" : "instant" });
+			if (smooth) {
+				target.tabIndex = -1;
+				target.focus({ preventScroll: true });
+			}
+		} else window.scrollTo(0, 0);
+		return () => {
+			positions.set(key, window.scrollY);
+			if (positions.size > 100) positions.delete(positions.keys().next().value);
+		};
+	}, [key, hash, pathname, action]);
+	return null;
+}
+
+export default function App() {
+	const location = useLocation();
+	const clean = canonicalPath(location);
+	if (clean !== location.pathname + location.hash) {
+		const [pathname, hash] = clean.split("#");
+		return <Navigate replace to={{ pathname, search: location.search, hash }} />;
+	}
 	return (
-		<Place value={{ page, root, single }}>
-			<div
-				className={[!reading && "home", resume && "show-resume"]
-					.filter(Boolean)
-					.join(" ")}
-			>
-				<Stars />
-				<SiteHeader />
-				{reading ? (
-					<Article post={reading} />
-				) : (
-					<main>
-						<Introduction />
-						<Experience />
-						<Stack />
-						<GitHub />
-						<Education />
-					</main>
-				)}
-				<footer className="site" id="contact">
-					<p>{here ? here.greeting : "Bangalore, India"}</p>
-					<nav aria-label="Contact">
-						<a href="mailto:jatinchhangani@gmail.com">Email</a>
-						<a href="https://github.com/Kirito64">GitHub</a>
-						<a href="https://www.linkedin.com/in/jatinchhangani/">LinkedIn</a>
-						<Link href="#top">Back to top ↑</Link>
-					</nav>
-				</footer>
-				{!reading && <Resume />}
-			</div>
-		</Place>
+		<>
+			<Routes>
+				{pages.map((page) => (
+					<Route key={page.path} path={page.path} element={<Page key={page.path} page={page} />} />
+				))}
+				<Route
+					path="*"
+					element={
+						<main id="paper">
+							<h1>Page not found</h1>
+							<Link to="/">Back home</Link>
+						</main>
+					}
+				/>
+			</Routes>
+			<Scroll />
+		</>
 	);
 }

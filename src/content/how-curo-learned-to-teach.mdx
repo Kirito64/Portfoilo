@@ -1,120 +1,62 @@
+import IllustrationZoom from "../v2/IllustrationZoom.jsx";
 import Shot from "../components/Shot.jsx";
-import home from "../assets/curo/home.png";
-import planner from "../assets/curo/planner.png";
+import whiteboardHome from "../assets/curo/home.png";
+import readingHome from "../assets/curo-home.png";
 import reading from "../assets/curo/reading.png";
 
 export const meta = {
-	title:
-		"How Curo learned to teach: the evolution of a learning product",
-	summary:
-		"Two years, six phases, from a search box to a tutor that teaches live on a whiteboard. How our idea of teaching and of the learner changed.",
-	problem:
-		"Each answer to “what does a person need in order to learn this?” turned out to be incomplete, and every new format added its own pipeline and its own failures.",
-	approach:
-		"Keep each earlier layer and move every checkable decision from a model to code.",
-	result:
-		"A system that researches a topic, plans a day, writes readings, records podcasts and teaches live on a whiteboard.",
-	short: "How Curo learned to teach",
-	stat: ["6 phases", "in two years, from a search box to a live tutor"],
-	tools: ["TypeScript", "Python", "PostgreSQL", "Redis"],
+	title: "Can you abandon a lesson you never opened?",
+	summary: "We used skipped lessons to guess which formats people liked. Then we checked what we were counting.",
 };
 
-Curo is a learning product built by a very small team over two years. It started as a search box that returned good links. It ended as a system that researches a topic, plans a learner’s day, writes readings, records podcasts, and teaches live on a whiteboard.
+Of the 929 tasks we counted as abandoned at Curo, **918 had never been opened**.
 
-<Shot src={home} alt="Curo’s home page: today’s threads in the middle and the learner’s topics on the right">
-The home page on one day: the current lesson, the next reading from the feed, and the learner’s topics on the right.
+We were using that count to decide whether to offer you a reading, a podcast or a whiteboard lesson. Here’s what that looks like from your side of the screen.
+
+<figure className="shot home-tasks">
+  <IllustrationZoom><img src={whiteboardHome} alt="A hash tables task on Curo Home with an Open whiteboard button" /></IllustrationZoom>
+  <IllustrationZoom><img src={readingHome} alt="A task about evaluating support agents on Curo Home with a Read Now button" /></IllustrationZoom>
+  <figcaption>Suppose you read about support agents and leave the hash tables whiteboard unopened. Should we recommend fewer whiteboard lessons tomorrow?</figcaption>
+</figure>
+
+Maybe you prefer reading. Maybe you already know how hash tables work. Maybe you never saw the card. We’d taken three plausible explanations and written code that acted on one of them.
+
+## What about the other eleven?
+
+Imagine I opened a lesson, got the answer I came for in the first paragraph and closed it. Now imagine I read that same paragraph three times, gave up and closed it.
+
+I’d leave much the same trail in either case. Good luck deciding whether to recommend more lessons like that one.
+
+<Shot src={reading} alt="A reading in Curo with controls for switching to a podcast or a whiteboard lesson">
+How far down this page would you have to get for me to count it as a useful lesson?
 </Shot>
 
-This is the overview: how our idea of teaching changed and how our idea of the learner changed. Three deeper write-ups cover single systems: the [teaching execution graph](#writing/graph-models-write-code-trusts), the [tutor that performs it](#writing/tutor-talks-and-draws), and the [research pipeline](#writing/research-pipeline).
+For those eleven tasks, I’d stick to the most boring description I can defend. *Opened, then left unfinished.* Call that *gave up* and suddenly I owe you evidence.
 
-## The question we kept asking
+We’d made a much bigger leap elsewhere in the planner.
 
-Every phase was an answer to one question: **what does a person need in order to actually learn this?**
+## One Redis search later
 
-The answers got harder each time.
+Say you tell Curo you want to get better at designing distributed systems. Your first search happens to be about Redis eviction policies. Under our old rules, as soon as you created a board for that search, we’d pause your original goal.
 
-1. Good sources. So we built search.
-2. Sources in an order that builds understanding. So we built boards.
-3. A reason to come back tomorrow. So we built daily plans and a feed.
-4. The same idea in the form that suits the moment. So we built readings, podcasts and video mixes.
-5. Someone to explain it. So we built a tutor.
-6. Proof that any of it works. So we built judges, audits and a learner record.
+Congratulations, you’re studying Redis now.
 
-Each answer kept the ones before it. The tutor teaches from a plan that is built from a board that is built from researched sources.
+We found that this automatic switch had affected about 123 learners.
 
-## The evolution in phases
+Now we keep the goal you gave us at the top of the list. A search can give us a topic to work into the plan. Changing the goal takes a stronger signal.
 
-| When | What Curo was | What was built | What we learned |
-| --- | --- | --- | --- |
-| Nov 2024 to Jan 2025 | A search box | Accounts, web search, a model that formats results by topic | Links are not learning. People wanted the material organised for them |
-| Jul to Dec 2025 | Boards | Discovery search, a board of topics and sections, audio lessons, smart notes, video search, sharing | A structured board is useful once. It does not bring anyone back |
-| Jan to Jun 2026 | Many formats, and a daily habit | A planning service, lecture audio, a first voice tutor and its execution graph, weekly recommended boards, playlists, an iOS app, a feed, notifications | Formats multiply faster than quality. Each one needed its own pipeline and its own failure modes |
-| Jul to Aug 2026 | A product around one learner | A chat assistant, a subscription with a 7-day trial in place of credits, an append-only record of everything a learner does, organisations and seats | We knew a lot about content and almost nothing reliable about the learner |
-| Sep to Oct 2026 | Contracts and measurement | The second execution graph with code-checked rules, intent-based planning, one judge for every generator, the search service rebuilt, a guide that settles the request first | Models cannot be trusted with structure. Anything that must be true has to be checked by code |
-| Nov to Dec 2026 | Quality | Audits of readings, podcasts, plans, notifications and lessons. A composed lecture. Lessons that start in 30 seconds instead of 110 | Correct and well-ordered is not the same as well taught |
+Then we traced where the planner actually used your goal. It helped **phrase the title**. By that point we’d already ranked the feed and chosen the task and its format. In our test environment, about two thirds of the tasks came from generic fallbacks.
 
-The pace changed too. The repository saw fewer than 30 commits in most months through mid-2026, then more than 200 a month from August to November. That jump came when most of the code began to be written with AI coding agents, directed and reviewed by a person.
+You could get a very personal title on a lesson we’d have picked for almost anyone.
 
-## How our view of teaching changed
+## Working backwards from one card
 
-**From finding to explaining.** We began by assuming the hard part of learning was finding good material. By the end we believed the hard part was explanation: the order of ideas, the example that makes one click, the wrong belief a learner arrives with. The product moved the same way, from ranking sources to writing and speaking explanations built from them.
+We keep a shared, append-only record of learner activity. Different services can use it to rebuild their own views of what someone has covered or wants to work on. That’s useful when we change our minds about what an event means.
 
-**From an interactive tutor to a lecture, on purpose.** The first tutor was designed to quiz, reflect, branch and adapt to mastery. It had node types for assessment and retrieval and a layer that tracked what the learner knew. In December 2026 we made the tutor lecture-only. It teaches, the learner can interrupt with a question at any time, and the tutor never quizzes them. The reasoning was to get explaining right before adding anything on top of it. A plan for bringing learner moments back, every two or three minutes with later recall as the measure, was written and deliberately parked.
+I’d start a review with one recommendation and work backwards.
 
-**A recipe for one idea.** Studying good explainers gave us a shape we then asked every lesson to follow:
+1. What made this lesson win over the next candidate?
+2. Which event changed that ranking?
+3. What did the person actually do for us to record that event?
 
-1. A puzzle, posed and answered by the tutor.
-2. A concrete scenario.
-3. A picture built live.
-4. The name of the idea, only now.
-5. Why it works.
-6. A second case with one thing changed.
-7. The trap: the wrong belief, and where it breaks.
-8. A one-line takeaway.
-
-The ordering matters most at step 4. Our early lessons opened with the term and a definition. The recipe puts the learner inside the situation first.
-
-**One task, many formats.** We used to let a learner swap a planned item for a different one. We removed that. A day’s task is now one idea, and the learner chooses how to take it in: as a reading, a podcast or a whiteboard lesson. The format is a view, not a different piece of content.
-
-**Words are part of the teaching.** Three rules came from learners and from reading our own output:
-
-- **Names are the feature.** A heading that lists the concepts inside it is a table of contents. A heading that says what the learner will get is the start of a lesson. We rewrote how every section and phase is named so a board reads like a course.
-- **Plain language first.** Card text had drifted to a university reading level, and some learners read English as a second language. A plain register brought titles down to roughly a sixth-grade level in tests. It was merged but not yet switched on for everyone.
-- **Use the learner’s word, not ours.** In code it is a board. To the learner it is a learning plan. Copy follows the learner.
-
-**A lesson always arrives.** Early quality gates rejected a whole lesson when one diagram could not be drawn. The rule became: degrade the visual, keep the lesson, and record what happened. A learner should never lose a lesson to a layout problem.
-
-**Grounded in what is known about learning.** When we designed how to match sources to a learner, we read the research first. The design that came out indexes a source by what it teaches and what it requires, and retrieves what a learner is ready for next. It also carried explicit cautions: optimise for learning and not for ease, expect knowledge to decay, treat format preference as engagement and never as a learning claim, and do not over-promise effect sizes. That design was written and reviewed but not built.
-
-<Shot src={reading} alt="A generated reading in Curo, with tabs to switch the same material to a podcast or a whiteboard lesson">
-A generated reading. The tabs at the top switch the same material to a podcast or a whiteboard lesson.
-</Shot>
-
-## How our view of the learner changed
-
-**From a profile to a record.** At first a learner was a few fields: interests, a level, maybe a goal. Each service kept its own idea of them. In August 2026 we replaced that with one append-only ledger of everything a learner does, and projections built from it: what they have covered, what they are pursuing, where they are strong. One record, many views, and each view can be rebuilt from the events.
-
-**What the learner told us comes first.** A learner states a goal when they join. We found that once they created their first board, the system quietly made the board their main goal and paused the one they had stated. About 123 learners were affected: someone who joined with a broad career goal was being planned around the narrow topic of their first search. The fix became a product rule: a stated goal stays primary, and everything else serves it.
-
-**Intent has to reach selection, not just wording.** An audit of the planner showed it used the learner’s intent only to phrase card titles. What it picked was driven by format fit and feed rank. On our test environment two thirds of planned tasks were generic fallbacks. Intent-based planning was built to give intent one store, read by every service, and to make it a factor in what gets chosen.
-
-<Shot src={planner} alt="Curo’s planner for one day: a whiteboard lesson in the morning, a feed reading in the afternoon, a listening task in the evening">
-One planned day: three tasks in three formats, each in its own time slot.
-</Shot>
-
-**Signals can be noise.** We learned a learner’s format taste from abandoned tasks. When we finally looked, 918 of 929 counted abandonments were tasks the learner had never opened. The system had been learning preferences from things nobody saw. The useful signal turned out to be the opposite one: a learner choosing to open a task in a different format.
-
-**Show progress in the learner’s terms.** A radar of the domains a learner has worked in was built on top of the record. It shows position by tier, not raw points, because a number with no scale tells a learner nothing.
-
-The common thread: every time we checked an assumption about learners against the data, the assumption was at least partly wrong.
-
-## The principles that survived every phase
-
-The product changed shape six times. A few engineering ideas held through all of it, and each one was learned in one system and then reused in the others.
-
-- **A model makes the judgment. Code does everything that can be checked.** The scorer rates labels and code computes the score. The quiz model writes answers and code sets the key. The lesson planner names concepts and code resolves every reference. Wherever we moved a decision from a model to code, quality jumped and a class of bugs disappeared.
-- **Write the contract before the generator.** The lesson graph, the request brief, and the model-call seam each started as a written contract: who produces each field, who consumes it, and what checks it.
-- **Degrade, never drop.** A failed diagram becomes a note. A failed source is replaced by a reserve. A failed tail leaves a shorter lesson. The learner gets something every time.
-- **One seam per concern, guarded by a test.** One place where model calls are made. One module that reads a request. One checker for a lesson plan. A test fails if code goes around it.
-- **Change the shape of the work when you cannot make it faster.** Lessons did not start sooner because a stage got quicker. They started sooner because the first part was sent while the rest was still being built.
-- **Know your noise before you trust a number.** Most of our measures moved by a few points between identical runs. A threshold inside that range decides nothing.
+For the unopened whiteboard lesson, the answer to the last question could be *nothing*. That’s where I’d stop trying to infer a preference.

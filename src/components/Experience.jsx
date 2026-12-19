@@ -1,13 +1,12 @@
 import Board from "./Board.jsx";
 import curoHome from "../assets/curo-home.png";
 
-// Curo in production over the 30 days to 15 December 2026.
 const month = [
-	["Model calls", "about 300,000"],
+	["Model calls", "About 300,000"],
 	["Background jobs", "1.5 million"],
-	["Typical API response", "7 ms, with 95% under 40 ms"],
-	["Typical time to build a research board", "7.9 minutes"],
-	["Typical wait for the tutor’s model to start replying", "1.3 seconds"],
+	["API gateway latency", "7 ms median, 40 ms p95"],
+	["Time to build a research board", "Typically 7.9 minutes"],
+	["Time for the tutor’s model to start replying", "Typically 1.3 seconds"],
 ];
 
 export default function Experience() {
@@ -16,39 +15,33 @@ export default function Experience() {
 			<h2 id="experience-heading">Experience</h2>
 			<article className="position">
 				<div className="position-heading">
-					<h3>
-						<a href="https://curohq.com">Curo</a>
-					</h3>
+					<h3><a href="https://curohq.com">Curo</a></h3>
 					<p>Co-founder, Engineering</p>
 					<p>Mid 2025 – present</p>
 				</div>
-				<p>
-					I built and run the backend for an AI learning companion used by 1,000
-					people, from research and lesson planning to live voice sessions.
-				</p>
-				<details open>
-					<summary>Engineering at Curo</summary>
-					<div className="position-body">
-						<p>
-							Curo is an AI learning companion for web and mobile. Tell it what
-							you want to learn and it builds a research board with sources and
-							lessons. Each day, you get a personalised plan. You can read a
-							lesson, listen to it as a podcast or work through it with the
-							whiteboard tutor.
-						</p>
-						<p>
-							I joined full-time in February 2026. I built the backend from the
-							first commit and run it on AWS. Our 12+ services use TypeScript on
-							Bun, Python, PostgreSQL and Redis. We’ve reached 1,000 users and
-							started a paid enterprise pilot.
-						</p>
-						<p>
-							Before we change a prompt or model, I want to know whether the
-							lessons actually improve. I built a system that replays real
-							sessions and asks an AI judge to compare two lessons without
-							knowing which version produced each one.
-						</p>
-					</div>
+				<div className="position-body">
+					<p>
+						Curo is an AI learning companion. Give it a topic and it finds
+						sources, puts lessons in order and picks what to work on each day.
+						We’ve reached 1,000 users and started a paid enterprise pilot.
+					</p>
+					<p>
+						I built the backend and run it on AWS. I went full-time in
+						February 2026. My work ranges from deciding which sources a lesson
+						should use to keeping the whiteboard in sync with the tutor’s voice.
+					</p>
+					<p>
+						One question I keep coming back to is how to tell if a new model
+						teaches better. I built a way to replay real sessions and have a
+						model compare two lessons without knowing which version wrote each
+						one. I use those comparisons to decide which changes to ship.
+					</p>
+				</div>
+				<h4>What happens when you interrupt the tutor?</h4>
+				<p>Try it in this text demo. Watch what stays on the board when you ask a question.</p>
+				<Board />
+				<details>
+					<summary>Curo’s home screen and production numbers</summary>
 					<a className="product-preview" href="https://curohq.com">
 						<img
 							src={curoHome}
@@ -58,7 +51,7 @@ export default function Experience() {
 						/>
 					</a>
 					<table className="month">
-						<caption>One month in production, to 15 December 2026</caption>
+						<caption>30 days ending 15 December 2026</caption>
 						<tbody>
 							{month.map(([name, value]) => (
 								<tr key={name}>
@@ -68,42 +61,27 @@ export default function Experience() {
 							))}
 						</tbody>
 					</table>
-					<h4>Try interrupting the tutor</h4>
-					<Board />
 				</details>
 			</article>
 			<article className="position">
 				<div className="position-heading">
 					<h3>Siemens Healthineers</h3>
-					<p>Senior Engineer, Design &amp; Development</p>
-					<p>2022 to February 2026</p>
+					<p>Senior Engineer</p>
+					<p>Jul 2022 – Feb 2026</p>
 				</div>
-				<p>
-					I built diagnostic tools for PET and SPECT scanners, and cut the data
-					ingestion behind a test-selection system from 6 hours to 30 minutes.
-				</p>
-				<details open>
-					<summary>My time at Siemens</summary>
-					<div className="position-body">
-						<p>
-							I joined the Molecular Imaging Data Analytics team as an intern in
-							2022. I worked with data from PET and SPECT scanners, exploring
-							how engineers could use it to understand equipment behaviour.
-						</p>
-						<p>
-							In 2023 I moved into Design &amp; Development as an engineer and
-							later became a senior engineer. I built software for diagnosing
-							scanner issues and tools that helped engineers interpret device
-							telemetry and test software changes.
-						</p>
-						<p>
-							One of those was a graph-based system that picks the tests
-							relevant to each code change in continuous integration builds.
-							Its data ingestion took about 6 hours, too slow to keep up with
-							the builds. I brought it down to 30 minutes, a cut of about 92%.
-						</p>
-					</div>
-				</details>
+				<div className="position-body">
+					<p>
+						I started as an intern on the Molecular Imaging Data Analytics
+						team, working with data from PET and SPECT scanners. In June 2023
+						I joined Design &amp; Development full-time, where I built tools
+						that helped engineers diagnose faults and test software changes.
+					</p>
+					<p>
+						One system picked which tests to run for each code change.
+						By the time it finished ingesting data, the builds had moved on.
+						I cut ingestion time from 6 hours to 30 minutes.
+					</p>
+				</div>
 			</article>
 		</section>
 	);

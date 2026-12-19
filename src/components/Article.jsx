@@ -1,9 +1,9 @@
 import { posts } from "../content/index.js";
 import { Link } from "../links.jsx";
+import { essays } from "../v2/essays.js";
 
 const components = {
 	a: Link,
-	// Wide tables scroll inside the page instead of stretching it.
 	table: (props) => (
 		<div className="scroll" tabIndex={0} role="group" aria-label="Table">
 			<table {...props} />
@@ -12,42 +12,35 @@ const components = {
 };
 
 export default function Article({ post }) {
-	const { title, problem, approach, result, tools, Content } = post;
+	const { title, Content } = post;
 	const next = posts[(posts.indexOf(post) + 1) % posts.length];
+	const short = essays.find(({ slug }) => slug === post.slug);
+	const topic = short ? "Curo" : post.topic;
+	const writing = "/writing";
 	return (
-		<main className="essay">
-			<header>
+		<main>
+			<div id="stage"></div>
+			<article>
 				<h1>{title}</h1>
-				<p>By Jatin Chhangani, engineering at Curo</p>
-			</header>
-			<dl className="brief">
-				<div>
-					<dt>Problem</dt>
-					<dd>{problem}</dd>
+				<small>
+					<Link href={writing}>Writing</Link> · Jatin Chhangani
+					{topic && ` · ${topic}`}
+				</small>
+				<div className="prose">
+					<Content components={components} />
 				</div>
-				<div>
-					<dt>Approach</dt>
-					<dd>{approach}</dd>
+			</article>
+			<aside className="continue" aria-label="Essay navigation">
+				{short && (
+					<Link href={`/writing/${post.slug}/short`}>
+						← Short read · {short.title}
+					</Link>
+				)}
+				<div className="sequence">
+					<Link href={next.hash}>Read next · {next.title} →</Link>
 				</div>
-				<div>
-					<dt>Result</dt>
-					<dd>{result}</dd>
-				</div>
-				<div>
-					<dt>Built with</dt>
-					<dd>{tools.join(", ")}</dd>
-				</div>
-			</dl>
-			<div className="prose">
-				<Content components={components} />
-			</div>
-			<nav className="onward" aria-label="More case studies">
-				<Link href={next.hash}>
-					<span>Read next</span>
-					{next.title}
-				</Link>
-				<Link href="#writing">All case studies</Link>
-			</nav>
+				<Link href={writing}>All writing</Link>
+			</aside>
 		</main>
 	);
 }

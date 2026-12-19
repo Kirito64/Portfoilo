@@ -1,0 +1,176 @@
+/* Long reads inherit the V2 paper, type, column and navigation. */
+.prose, dialog.illustration {
+  --green: #285b47;
+  --mint: #edf5ef;
+}
+.prose :is(ol, ul) { padding-left: 1.5em; margin: 20px 0 24px }
+.prose li + li { margin-top: .55em }
+.prose li::marker { color: var(--green) }
+.prose code {
+  font: .9em/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: normal;
+  color: #254736;
+  background: #f2f6f3;
+  padding: .1em .3em;
+  border-radius: 4px;
+}
+.prose pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 18px 20px;
+  margin: 24px 0;
+  background: #f2f6f3;
+  border-left: 3px solid #9eb9a6;
+  border-radius: 0 10px 10px 0;
+}
+.prose pre code { padding: 0; background: none; font-size: 13px }
+.prose .scroll { max-width: 100%; overflow-x: auto; margin: 26px 0 }
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 14px/1.55 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+  text-align: left;
+  overflow-wrap: normal;
+}
+.prose :is(th, td) { padding: 11px 10px; vertical-align: top; border-bottom: 1px solid var(--edge) }
+.prose th { font-weight: 600; color: var(--green); background: #f2f6f3 }
+.prose [align="right"] { white-space: nowrap; text-align: right }
+.prose figure { width: 100%; margin-block: 36px }
+.prose figure button { width: 100%; border-radius: 16px }
+.prose .diagram svg { width: 100%; height: auto; display: block; letter-spacing: normal }
+.prose .diagram button { padding: 10px 0; border: 1px solid var(--edge) }
+.prose .diagram button::after {
+  content: "Enlarge diagram ↗";
+  color: var(--blue);
+  font: 13px var(--sans);
+}
+.prose figcaption { max-width: 48ch; margin-inline: auto }
+/* Frame the two task cards on Home. The zoom view shows the whole capture. */
+.home-tasks img {
+  aspect-ratio: 944 / 505;
+  object-fit: cover;
+  object-position: 36.8% 37.1%;
+}
+.home-tasks > :nth-child(2) { margin-top: 12px }
+.home-tasks > :nth-child(2) img, .home-tasks > img:nth-child(2) { object-position: 36.8% 54.8% }
+dialog.illustration:has(svg) { width: min(96vw, 1050px); padding: 36px 0 12px }
+dialog.illustration svg { width: 100%; min-width: 750px; display: block; letter-spacing: normal }
+dialog.illustration button { top: 6px; right: 8px; border-radius: 50%; height: 36px; font-size: 22px }
+
+#lesson-demo aside {
+  margin: 30px 0;
+  padding: clamp(14px, 4vw, 24px);
+  border-radius: 16px;
+  background: var(--mint);
+  font-size: 15px;
+  line-height: 1.5;
+}
+#lesson-demo .top, #beats, #buckets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#lesson-demo .top b { font: 700 23px/1.15 var(--pen) }
+#counter, #beats { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--quiet) }
+#beats { margin: 16px 0 }
+#beats span {
+  text-align: center;
+  flex: 1;
+  padding: 4px;
+  border-bottom: 3px solid #c6dacc;
+}
+#beats .on { color: var(--green); font-weight: 650; border-color: currentColor }
+#buckets { align-items: stretch; margin-bottom: 20px }
+#buckets div {
+  flex: 1;
+  min-width: 0;
+  min-height: 88px;
+  padding: 6px 0;
+  border-radius: 7px;
+  background: white;
+  font: 600 17px/1.4 var(--pen);
+  text-align: center;
+}
+#buckets .on, #lesson-demo button:last-child { background: var(--green); color: white }
+#lesson-demo [aria-live] { min-height: 8em }
+#lesson-demo button {
+  min-height: 42px;
+  padding: 8px 17px;
+  font-weight: 500;
+  border-radius: 24px;
+  color: var(--green);
+}
+#lesson-demo button:disabled { opacity: .5; cursor: default }
+#lesson-demo button:enabled:hover { text-decoration: underline; text-underline-offset: .2em }
+@media (max-width: 540px) {
+  .prose :is(th, td) { padding: 9px 6px }
+  .prose table { font-size: 13px }
+  .prose pre { padding: 14px 12px }
+  #buckets { gap: 3px }
+  #buckets div { font: 600 clamp(11px, 3vw, 15px)/1.8 var(--sans); min-height: 80px }
+  #lesson-demo [aria-live] { min-height: 10.5em }
+}
+
+/* Recorded experiments share the walkthrough's ink and paper palette. */
+.lab {
+  margin: 28px 0;
+  padding: clamp(14px, 3vw, 24px);
+  background: #f3f7f4;
+  border-radius: 16px;
+  font: 15px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.lab button {
+  padding: 9px 13px;
+  font-size: 14px;
+  color: var(--green);
+  border-radius: 20px;
+  min-height: 42px;
+}
+.lab button:enabled:hover { background: #e2ede5 }
+.lab button:disabled { opacity: .5; cursor: default }
+.lab button[aria-pressed="true"], .lab button[aria-pressed="true"]:hover {
+  background: var(--green);
+  color: #fff;
+}
+.lab-tabs, .lab-line { display: flex; justify-content: space-between; align-items: center; gap: 5px }
+.lab-tabs { flex-wrap: wrap }
+.lab-tabs button { flex: 1 0 auto }
+.lab-context, .lab-caption, .lab details, .lab-line span, .lab-axis {
+  color: var(--quiet);
+  font-size: 13px;
+}
+.lab-context { margin: 14px 0 20px }
+.lab-line strong { font: 700 22px/1.2 var(--pen) }
+.lab-bars, .lab-axis { display: grid; grid-template-columns: repeat(14, minmax(0,1fr)) }
+.lab-bars { margin-top: 12px; border-bottom: 1px solid #8fa99a }
+.lab-bars button[aria-pressed] {
+  background: transparent;
+  border-radius: 3px;
+  display: flex;
+  align-items: end;
+  height: 116px;
+  padding: 0 9%;
+}
+.lab-bars button[aria-pressed]:hover { background: #dfece4 }
+.lab-bars button span { background: #87ac98; width: 100%; min-height: 1px; border-radius: 4px 4px 0 0 }
+.lab-bars button[aria-pressed="true"] span { background: var(--green) }
+.lab-axis { margin: 5px 0 16px; text-align: center; font-size: 11px; overflow-wrap: normal }
+.lab input { width: 100%; margin: 0; height: 36px; accent-color: var(--green); cursor: pointer }
+.lab-metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px 6px; font-size: 13px; color: var(--quiet) }
+.lab-metrics b { display: block; color: var(--ink); font-size: 16px; font-weight: 600 }
+.lab summary { color: var(--blue); cursor: pointer; margin: 16px 0 6px }
+.lab-question { margin: 18px 0 14px; font-weight: 600; font-size: 17px }
+.lab-options { display: grid; gap: 8px; margin-bottom: 16px }
+.lab-options button { display: flex; gap: 12px; text-align: left; border-radius: 10px; padding: 12px 14px; line-height: 1.5 }
+.lab-options b { width: 23px; flex: none }
+.lab-verdict { border-top: 1px solid #c6dacc; margin-bottom: 16px; padding-top: 12px }
+.lab-caption { margin-top: 6px }
+@media (max-width: 480px) {
+  .lab-tabs button { padding: 5px 7px; font-size: 13px }
+  .lab-metrics b { font-size: 14px; letter-spacing: -.03em }
+  .lab-axis { font-size: 10px }
+}

@@ -1,157 +1,85 @@
 import { BeatFlow } from "../components/diagrams.jsx";
+import LessonDemo from "../components/LessonDemo.jsx";
 import Shot from "../components/Shot.jsx";
 import lessonBuckets from "../assets/curo/lesson-05.png";
 import lessonHashing from "../assets/curo/lesson-10.png";
 
 export const meta = {
-	title:
-		"Teaching from the graph: a tutor that talks and draws in step",
-	summary:
-		"A plan is not a lesson. How one model call writes an idea with board cues, code performs it, and the first part of a lesson is sent while the rest is still being planned. Part 2 of 2.",
-	problem:
-		"Speech and drawing drifted apart when a voice model had to remember to call tools between sentences, and a learner waited about two minutes for the first real teaching.",
-	approach:
-		"One model call writes each idea with inline board cues and code performs it sentence by sentence. The opening and first concept are built and sent before the rest.",
-	result:
-		"The first two beats were sent at 26 to 34 seconds in 7 of 8 runs, against 107 to 114 seconds before. Total build time stayed about the same.",
-	short: "A tutor that talks and draws in step",
-	stat: ["26–34 s", "to the first two beats, down from 107–114 s"],
-	tools: ["Python", "TypeScript", "LiveKit", "Redis"],
+	title: "What happens when you interrupt a voice tutor?",
+	summary: "Why we replay one sentence and throw away the next explanation.",
 };
 
-*Part 2 of 2. [Part 1](#writing/graph-models-write-code-trusts) covers the graph itself: how models write it and code checks it.*
+Suppose I’m teaching you how a hash table works. I draw seven boxes, point at box 3 and say, “When we divide 24 by seven…”
 
-Part 1 ended with a plan that is well formed: every name resolves, every visual fits the board, every version is immutable. This part is about the harder half. A plan is not a lesson. Something has to speak it, draw it, and keep the two in step, live, for one learner.
+You stop me. **Where did 24 come from?**
 
-<Shot src={lessonBuckets} alt="A live Curo whiteboard lesson on hash tables: a row of seven numbered buckets drawn by hand, with the tutor’s current sentence as a caption">
-A live lesson on hash tables. The tutor has drawn seven buckets and placed one entry; the caption is the sentence it is speaking.
+I can leave the boxes alone, explain the arithmetic and pick up where I left off. But if I’d already written the next example assuming you knew how to get that number, I’d probably change it.
+
+That’s the awkward bit of building the tutor at Curo. To avoid long silences, I want it to prepare the next part while you’re still listening. The most useful thing you can tell it might arrive after it’s done that work.
+
+<Shot src={lessonBuckets} alt="A Curo whiteboard lesson showing seven numbered buckets and the tutor’s spoken caption">
+A hash table lesson in Curo. You can ask about anything on the board while the tutor is speaking.
 </Shot>
 
-## What a lesson needs from the graph
+## How much of the lesson should we replay?
 
-A beat in the graph is deliberately not a script. It carries what the tutor needs to teach one idea, and nothing about wording.
+Try it in this scripted walkthrough. Press **Next**, **Interrupt**, then **Resume**. Keep an eye on the highlighted step above the buckets.
 
-| The beat gives the tutor | Written by | Used for |
-| --- | --- | --- |
-| One new concept and the purpose of the beat | A model | What this idea is for |
-| 2 to 5 outline points, each optionally pointing at a part of a visual | A model | The facts the explanation rests on |
-| Which visuals to show, on which page | Code, from the visual plan | What goes on the board |
-| What counts as finished: required visuals and points | Code | When the tutor may move on |
-| What it builds on, and what it must not preview | Code | Keeping ideas in order |
+<LessonDemo />
 
-The last three rows are derived by code after the models finish. The tutor never has to trust a model’s claim about what is on the board or what comes later.
+In this example, our toy hash function adds up the positions of the letters in a word. CAT and ACT both add up to 24. With seven buckets, both land in bucket 3. That collision is the point of the next example.
 
-Three problems remained, and they are the three main sections below:
+Your question tells us to show the addition for ACT. It doesn’t change which concept comes next, or where CAT goes.
 
-1. **Drawing.** Turning “a flow with five steps” into ink that fits a 1600 by 900 board.
-2. **Timing.** Making the drawing appear with the sentence that needs it.
-3. **Waiting.** Building the graph took about two minutes, and the learner was waiting.
+It took three different answers to “where were we?” to make that work.
 
-## The board is part of the plan
+- **A page** holds the drawings. You can ask a question without clearing the page.
+- **A sentence** is where speech resumes. We repeat the interrupted sentence and skip the pointer cue we already ran.
+- **A beat** is one idea in the [lesson plan](#writing/graph-models-write-code-trusts). We discard the prepared explanation for the next beat and write it again with the exchange in context.
 
-The board is planned in pages. A page has a goal, a layout intent, and the visuals drawn on it in reveal order. A page spans consecutive beats, so turning the page is a planned event, not something the tutor decides mid-sentence.
+Sometimes that means we pay for an explanation nobody hears. We tried waiting. In one version, the plan for the next beat arrived while the tutor was talking, but we left it in the queue until the tutor finished. Then the learner got 11 to 15 seconds of silence while we wrote the explanation.
 
-```ts
-type LayoutIntent = "single_focus" | "side_by_side" | "sequence" | "top_down" | "hub_and_spokes";
+## What counts as “already played”?
 
-interface Page {
-  goal: string;             // what this page must make obvious
-  layout: LayoutIntent;
-  objects: string[];        // visuals drawn here, in reveal order
-  carriedOver: string[];    // visuals from earlier pages shown again
-}
-```
-
-Each visual is one typed shape per form: note, table, flow, loop, tree, graph, curve, equation, code, and about a dozen more. There is no catch-all visual with optional fields. A flow has steps. A tree has nodes with parents. An equation is one expression.
-
-The model never writes a coordinate. A compiler in the tutor turns the plan into drawing scripts:
-
-- **Layout intent becomes regions.** “Side by side” with two visuals means left and right. The table of regions is indexed by intent and by how many visuals share the page, because a page of three needs three regions or the third collides.
-- **A beat starts a new board** when it is the first beat on its page.
-- **Each visual is drawn once**, in the first beat that shows it. A later beat that refers back re-shows it instead of drawing a duplicate.
-
-The render check from Part 1 runs this same compiler at build time. So a plan is only accepted if the tutor’s real layout code can place everything without shrinking, splitting or overlapping. The board the learner sees is the board that was checked.
-
-We learned one thing the hard way here. Where the model had been allowed to write positions (free-form figures), ten evenly spaced points overlapped even with four-character labels. The fix was not a better prompt. It was to cap figures at six points and let the render check have the final word.
-
-## Performing a beat
-
-The first design gave the voice model tools: show this visual, point at that part, say it has finished. The model spoke a line, decided whether to call a tool, spoke another line. Timing depended on the model remembering to act between sentences. It often did not, which is the “told 8 times, called 0 times” failure from Part 1.
-
-The second design removes that decision from the live loop. For each beat, one model call writes everything the tutor will say for that idea, with board cues placed inline in the text.
+Here’s a simplified version of what the tutor has in front of it when you interrupt.
 
 ```text
-A cafe takes orders at one till. [show: order_queue]
-Every new order joins the back of the line. [point: back]
-So who gets served next? [pause]
-The one who has waited longest. [point: front]
+[show: buckets] We have seven buckets, numbered zero to six.
+For CAT, the letters add up to twenty-four.
+[point: 3] When we divide twenty-four by seven, we get a remainder of three.
 ```
 
-*(An illustration of the format, not a real lesson.)*
+Suppose you cut in halfway through “twenty-four” on that last line. The pointer has already set off for bucket 3. The audio still owes you half a number and the rest of a sentence.
+
+A single bookmark at the start of the line would send the pointer on the same trip twice. Put it at the end and you never hear the remainder. So we keep track of which cues have run, separately from where we resume speaking.
 
 <BeatFlow />
 
-Code then performs it. A parser splits the text into sentences and attaches each cue to the sentence that follows it. A delivery loop speaks one sentence at a time and fires that sentence’s cues as it starts. The model that writes the idea never touches the board, and nothing rewords the text between writing and speaking.
+There’s another awkward case. What if we tried to point and the drawing never appeared?
 
-<Shot src={lessonHashing} alt="The whiteboard partway through a diagram: two labelled boxes are drawn and a third arrow is still being inked, with the spoken sentence shown below">
-A cue caught mid-stroke. The two boxes are finished and the next arrow is still being drawn while the sentence under the board is spoken.
+We log a missed cue and keep speaking. Before moving on, the tutor checks which required drawings actually made it onto the page and gets a chance to add any that are missing. We limit those attempts. I’d rather have one bad diagram than spend the rest of the lesson trying to draw it.
+
+Writing ahead has a time limit too. If an explanation takes longer than 12 seconds, the tutor can fall back to generating one turn at a time.
+
+<Shot src={lessonHashing} alt="An arrow connecting boxes on the tutor’s whiteboard">
+The script names the thing to point at. The board works out where it is, even if the diagram has to squeeze in beside a table.
 </Shot>
 
-The cue language is small on purpose:
+## The long silence before the first lesson
 
-| Cue | What it does | What code checks |
-| --- | --- | --- |
-| `[show: key]` | Draws a planned visual | The key must be one the beat lists |
-| `[show: key step n]` | Draws the next step of a scene built in stages | Step 1 is already up when the idea starts |
-| `[point: label]` | Points at a part of what is on the board | The label must be one of the listed parts |
-| `[write: ...]`, `[circle: ...]`, `[underline: ...]` | Hand marks made while talking | Numbers not in the lesson are dropped; at most 4 marks per idea; a hand mark never turns the page |
-| `[pause]`, `[beat]`, `[slow]` | Rhythm: stops of different lengths, a slower line | Never spoken |
+Writing ahead only works once there’s something to teach. For lessons requested on the spot, we still had to prepare a curriculum, plan the lesson and lay out the visuals. Over one week in production, the median time before we even **started writing the first beat** was 103 seconds.
 
-This is the same rule as Part 1, applied to live speech: the model names things, and code resolves or drops them.
+We tried a cheaper model setting in one stage. It saved five seconds and lost a blind comparison 9–6. Asking for a shorter response elsewhere made the model spend longer thinking.
 
-A few details decide whether it feels like a person teaching:
+Then we looked at 40 saved lessons. In all 40, the first teaching beat covered the first concept in the curriculum. Could we start with just that?
 
-- **Speech never waits for the board.** A cue fires while its sentence is said. A cue that fails is logged and the sentence goes on.
-- **Interruptions.** If the learner cuts in, an ordinary conversational reply answers them. Delivery waits for the exchange to end, says the interrupted sentence again, and carries on. The next idea is written again so it knows about the exchange.
-- **A fallback for every exit.** If the composed idea is not ready within 12 seconds, or anything fails before the first sentence, the beat falls back to the older turn-by-turn voice.
-- **Writing ahead.** The next idea starts being written when its beat arrives, not when the current one ends. Before that change, a beat that arrived mid-opening left 11 to 15 seconds of silence.
-- **Rhythm.** The first composed lessons had a 0.13 second gap after every sentence. The feedback was that it “feels like a train”. Pause marks with gaps of 0.35, 0.6 and 1.2 seconds, and a second’s stop after a drawing, fixed that.
+We split the build. The opening and first concept go to the tutor as soon as they pass their checks. Once sent, they’re fixed. The rest of the lesson has to fit around them. Whole-lesson checks, like whether every example gets used, run when the rest arrives. If that build fails, the learner gets a shorter lesson.
 
-## Holding the tutor to the graph
+| What we measured | Time from starting the build |
+| --- | --- |
+| Sending the first two beats with the original build | 107–114 seconds |
+| Sending them with the split build | 26–34 seconds in 7 of 8 runs |
 
-The graph decides when a beat is finished, not the tutor.
+That was a small check across three sections. The clock stopped when we sent the first two beats to the tutor, before audio playback. Total build time barely changed.
 
-- **Required visuals are a hard gate.** A beat lists the visuals it must show. If the tutor tries to move on with one still undrawn, the advance is refused with a hint naming what to show. After a fixed number of refusals the lesson advances anyway and logs it, so a stuck visual cannot freeze a lesson.
-- **Required points are a soft check.** Coverage of outline points is logged, not enforced. We chose that on purpose at sign-off: a wrong hard gate on wording would stall real lessons.
-- **A clock per beat.** A beat that runs long is nudged to wrap up, then advanced. Only time spent actively teaching counts, so a learner’s question does not eat the budget.
-- **Do not preview.** Code gives each beat the list of concepts that later beats introduce, so the tutor is told what not to explain yet.
-- **Resume.** A session pins one version of the graph and a position in it. A learner who drops and returns picks up at the same beat, whatever the age of the session.
-
-Every one of these has the same shape: a rule that can be checked exactly is enforced by code, and a rule that needs judgment is logged and looked at later.
-
-## Sending the graph before it is finished
-
-Part 1’s contract said graphs are built offline and never while a learner waits. Real usage disagreed. Most lessons were asked for on the spot, and a learner waited for the second beat (the first real teaching) for about two minutes.
-
-The build was a chain: curriculum, scenario, lesson plan, visuals, then one author per beat. Every stage covered every concept before the first beat was written. Over a week of production builds, the first beat author started at a median of 103 seconds.
-
-Speeding up stages did not work. A cheaper setting for one stage saved 5 seconds and lost a blind quality comparison 9 to 6. Asking another stage for less output made it think longer and finish no sooner. So we changed the shape of the build instead.
-
-**The observation.** In 40 of 40 stored lessons, the first teaching beat introduced the curriculum’s first concept. The opening and the first concept never depended on how the rest of the lesson was planned.
-
-**The change.** The graph is built in two parts:
-
-- **The head** is the opening and the first concept. It is planned on its own, through the same stages and the same checks, and sent to the tutor.
-- **The tail** is every other concept and the closing. It is built while the head is being taught.
-
-Three things made this safe:
-
-1. **Checks are split by what they need.** Some rules can only be met by a whole lesson (“the last beat is a synthesis”, “every example is used”). For a head, those failures are held and re-checked when the tail arrives. Rules a head can meet are enforced at once.
-2. **A sent beat is frozen.** The tail is planned around the head and may not change it. In live checks no sent head beat changed.
-3. **There is always a complete lesson.** If the tail fails, the lesson ends as the head: a short, valid lesson, not an error.
-
-Before building it we measured whether the tail could arrive in time. In production the first concept was taught for 80 to 170 seconds, longer than the tail takes to build.
-
-**The result.** In a live check on three sections, the first two beats were sent at 26 to 34 seconds in 7 of 8 runs, against 107 to 114 seconds without the change. Total build time was about the same. The work did not get faster; the learner stopped waiting for it.
-
-One case needed a follow-up. Lessons whose first concept is a process (drawn as a scene in stages) were skipped by the first version, about 8 of 48 lessons. A second change let the head carry exactly one scene. Its first production lesson was rejected by a check that the new head could not pass, which took one more fix: the concept gets a single beat that walks the whole scene.
+I’m happy to decide early that we’re going to teach collisions. I’m much less keen to decide how much arithmetic to put on the board. I’d like to hear your question first.

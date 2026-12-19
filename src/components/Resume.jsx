@@ -1,8 +1,9 @@
-export default function Resume() {
+import { Link } from "../links.jsx";
+export default function Resume({ back = "#top" }) {
 	return (
 		<div id="cv">
 			<nav>
-				<a href="#top">Back to portfolio</a>
+				<Link href={back}>Back to portfolio</Link>
 				<button onClick={() => window.print()}>Print or save as PDF</button>
 			</nav>
 			<h1>Jatin Chhangani</h1>
@@ -11,11 +12,11 @@ export default function Resume() {
 			</p>
 			<p>
 				Bangalore, India ·{" "}
-				<a href="mailto:jatinchhangani@gmail.com">jatinchhangani@gmail.com</a> ·{" "}
-				<a href="https://www.linkedin.com/in/jatinchhangani/">
+				<Link href="mailto:jatinchhangani@gmail.com">jatinchhangani@gmail.com</Link> ·{" "}
+				<Link href="https://www.linkedin.com/in/jatinchhangani/">
 					linkedin.com/in/jatinchhangani
-				</a>{" "}
-				· <a href="https://github.com/Kirito64">github.com/Kirito64</a>
+				</Link>{" "}
+				· <Link href="https://github.com/Kirito64">github.com/Kirito64</Link>
 			</p>
 			<h2>Summary</h2>
 			<p>
@@ -27,7 +28,7 @@ export default function Resume() {
 			</p>
 			<h2>Experience</h2>
 			<h3>
-				Curo (<a href="https://curohq.com">curohq.com</a>) — Co-Founder,
+				Curo (<Link href="https://curohq.com">curohq.com</Link>) — Co-Founder,
 				Engineering
 			</h3>
 			<p>
@@ -89,8 +90,7 @@ export default function Resume() {
 			<h3>Siemens Healthineers — Senior Engineer, Design &amp; Development</h3>
 			<p>
 				<em>
-					2023 – Feb 2026 · Bangalore · promoted from Engineer, Design &amp;
-					Development
+					Jun 2023 – Feb 2026 · Bangalore · Engineer, then Senior Engineer
 				</em>
 			</p>
 			<ul>
@@ -101,7 +101,7 @@ export default function Resume() {
 				</li>
 			</ul>
 			<h3>Siemens Healthineers — Intern</h3>
-			<p>2022 – 2023 · Bangalore</p>
+			<p>Jul 2022 – Jun 2023 · Bangalore</p>
 			<h2>Education</h2>
 			<p>
 				<b>Indian Institute of Information Technology, Nagpur</b> — B.Tech,

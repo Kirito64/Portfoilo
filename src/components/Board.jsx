@@ -6,34 +6,34 @@ import { arrow, box, head, line, ring } from "./sketch.jsx";
 // one drawing step per sentence. Interrupting keeps the drawing and
 // restarts only the sentence.
 const sentences = [
-	"You ask a question, like how a hash table finds a value.",
-	"A planner turns it into a lesson, split into small steps.",
-	"A voice agent teaches one step while the next is being prepared.",
-	"The whiteboard draws along, cued by each sentence.",
-	"Interrupt it, and the drawing stays. Only the sentence starts again.",
+	"Say you want to know how a hash table finds a value.",
+	"The planner breaks the explanation into steps.",
+	"The tutor starts speaking while it prepares the next step.",
+	"When it mentions bucket 3, an arrow points there.",
+	"Ask a question and the drawing stays. The tutor answers, then repeats the interrupted sentence.",
 ];
 
 const questions = [
 	{
-		ask: "What is it built with?",
+		ask: "Why bucket 3?",
 		answer:
-			"TypeScript on Bun for the services, Python for the voice agent, with PostgreSQL and Redis underneath.",
-		href: "#stack",
-		link: "See the full stack",
+			"In this example we add the letters’ positions. C, A and T give us 3 + 1 + 20 = 24. Divide by 7 and the remainder is 3.",
+		href: "#writing/tutor-talks-and-draws",
+		link: "Step through the example",
 	},
 	{
-		ask: "How do you know it teaches well?",
+		ask: "What if I disconnect?",
 		answer:
-			"We test versions against each other without telling the judges which is which. Sometimes the new one loses.",
-		href: "#writing/how-curo-learned-to-teach",
-		link: "Read how we tested",
+			"The session saves your place and the version of the lesson you started. Even if we rebuild it, you come back to the same step.",
+		href: "#writing/graph-models-write-code-trusts",
+		link: "How the lesson plan works",
 	},
 	{
-		ask: "What did you do before Curo?",
+		ask: "How does it know when to draw?",
 		answer:
-			"I was at Siemens Healthineers for over three years, building software to diagnose PET and SPECT scanners.",
-		href: "#about",
-		link: "See my experience",
+			"The model puts drawing cues in the script. When a sentence starts, the tutor runs its cues.",
+		href: "#writing/tutor-talks-and-draws",
+		link: "See the script",
 	},
 ];
 

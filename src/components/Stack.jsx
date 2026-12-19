@@ -58,27 +58,27 @@ const layers = [
 	{
 		name: "Services",
 		tools: ["TypeScript", "Bun", "Node.js", "Express", "Python", "C#", ".NET", "Go"],
-		use: "Curo’s backend is 12+ services in TypeScript and Python. C# and .NET come from my years at Siemens Healthineers.",
+		use: "I write Curo’s services in TypeScript on Bun and the voice agent in Python. At Siemens I worked in C# and .NET.",
 	},
 	{
 		name: "Data and queues",
 		tools: ["PostgreSQL", "Redis", "BullMQ", "Kafka", "ClickHouse", "MSSQL", "Blazegraph", "Amazon Neptune"],
-		use: "PostgreSQL is where Curo’s data lives. Redis holds live lessons and the job queues.",
+		use: "I use PostgreSQL for saved lessons and Redis for live sessions and background jobs.",
 	},
 	{
 		name: "Applied AI",
 		tools: ["OpenAI API", "LiveKit", "ElevenLabs", "Brave Search", "Zod", "Pydantic"],
-		use: "LLM pipelines, agents, retrieval and ranking, and embeddings behind research boards, generated lessons and a voice tutor. Blind evaluations decide what ships.",
+		use: "A TypeScript service plans each lesson. I use Zod and Pydantic to check that the Python tutor can read the same plan.",
 	},
 	{
 		name: "Infrastructure",
 		tools: ["AWS", "GCP", "Terraform", "Docker", "OpenTelemetry", "PostHog"],
-		use: "I run Curo’s production on AWS, from deploys and secrets to tracing and alerts.",
+		use: "I moved Curo from GCP to AWS, including the database and over 84,000 media files. I wrote the deploy tool to restart only the services that changed.",
 	},
 	{
 		name: "Web and mobile",
 		tools: ["React", "React Native", "Angular", "Tailwind CSS"],
-		use: "For features that run all the way from the API to the screen.",
+		use: "This site runs on React. The articles are MDX, so I can put a working example right next to the explanation.",
 	},
 ];
 

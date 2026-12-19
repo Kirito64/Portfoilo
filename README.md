@@ -1,53 +1,48 @@
 # Jatin’s portfolio
 
-React + Vite, with case studies written in MDX. Use Bun for dependencies and scripts and Node 22.12+ for Vite.
+The site uses React 19, React Router, Vite and MDX. Use Bun for dependencies and scripts and Node 22.12+ for Vite.
 
-- `bun install --frozen-lockfile` installs pinned packages.
-- `bun run dev` starts local development.
-- `bun run test` checks links, the résumé and every case study.
-- `bun run build` creates the static site in `dist/`, with a page for each case study at `/writing/<slug>/`. Serve with `bun run preview`.
-- `bun run standalone` rebuilds and creates an offline copy at `dist/portfolio.html`.
+- `bun install --frozen-lockfile` installs dependencies.
+- `bun run dev` starts the React development server.
+- `bun test` checks routes, bookmarks, content, diagrams and experiment data.
+- `bun run build` prerenders the application into `dist/`. Run `bun run preview` to test hydration and client navigation.
+- `bun run standalone` also produces `dist/portfolio.html`, an offline copy with hash navigation.
+
+## Routes and rendering
+
+`src/App.jsx` defines the routes used by both BrowserRouter and the build’s StaticRouter. Use clean URLs such as `/work`, `/projects#chip-8`, `/writing` and `/resume`. Short essays use `/writing/<slug>/short` and full articles use `/writing/<slug>`. Old HTML links and the original CV bookmark are mapped in the same module.
+
+Edit the main pages in `src/v2/`. Layout supplies navigation, footer and character markup. The page effect starts the Three.js scene and releases its listeners and GPU resources on unmount. The still character remains available if WebGL fails.
 
 ## Publish
 
-Upload `dist/` to any static host. Links are relative, so it also works from a subfolder. Build with the
-public address to add canonical links and a sitemap:
+Deploy `dist/` at the site root. The build creates Cloudflare redirect and rewrite rules for old bookmarks and direct visits. Set `SITE_URL` to the public origin at build time to include canonical URLs and a sitemap.
 
-```bash
-SITE_URL=https://example.com bun run build
-```
+## Add a long-form article
 
-`src/site.js` holds the home page's title and description. A case study's come from its `meta`.
-
-## Add a case study
-
-1. Create `src/content/<slug>.mdx`. Start with a `meta` export and write the rest in Markdown:
+1. Create `src/content/<slug>.mdx`. The title and summary supply the article metadata.
 
    ```mdx
    export const meta = {
-   	title: "What the piece is called",
-   	summary: "Two sentences for the home page.",
-   	problem: "What was wrong or unknown.",
-   	approach: "What we did about it.",
-   	result: "What changed, with the number if there is one.",
-   	tools: ["PostgreSQL", "Redis"],
+     title: "What happens when you interrupt a voice tutor?",
+     summary: "Why we replay one sentence and throw away the next explanation.",
    };
 
-   The article starts here.
+   Start with a specific moment, question or observation.
    ```
 
-2. Add it to `src/content/index.js`. The order there is the order on the home page.
-   Optional: give it a `short` title in `meta` for the home page list.
-   Its page address comes from the slug, so avoid changing a slug after sharing it.
+2. Add the article to `src/content/index.js`. Its position sets the “Read next” link. Keep published slugs stable.
 
-Link to another case study with `#writing/<slug>`; the site turns it into the right address.
-An `.mdx` file can import a React component, as the case studies do for their diagrams in `src/components/diagrams.jsx`.
+When reporting measurements, include what you counted and the size of the sample. Distinguish illustrative examples from production data.
 
-## Where things are
+Link to another article with `#writing/<slug>`; the site turns it into the right address.
+An `.mdx` file can import a React component, as the articles do for their diagrams in `src/components/diagrams.jsx`.
 
-- `src/App.jsx` sets the page structure. Each section is a file in `src/components`.
-- `src/components/Board.jsx` is the whiteboard at the top: its sentences, questions and drawing.
-- `src/styles.css` holds the colours and type at the top, as variables.
+The lesson walkthrough, diagrams and experiments render inside the article’s React tree. The article stylesheet extends the shared layout. The résumé has its own screen and print styles.
 
 The résumé is a public component. Keep employer-specific implementation details private, and keep
-addresses, account ids and customer names out of case studies. The tests check for the first two.
+addresses, account ids and customer names out of articles. The tests check for the first two.
+
+## Experiment articles
+
+The two interactive articles use recorded results. Run `bun scripts/experiment-data.ts` after changing the recorded runs to rebuild the small JSON files in `src/experiments/`. This step makes no model calls. Run `bun run test` to check those files against the original measurements. The protocols and runners live in `experiments/01-workers` and `experiments/02-judge`. The public judge example keeps votes in memory only.

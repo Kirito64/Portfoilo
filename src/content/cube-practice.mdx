@@ -1,0 +1,42 @@
+export const meta = {
+	topic: "Speedcubing",
+	title: "Where do the 13 seconds go?",
+	summary: "Two solves can take exactly 13 seconds and give me completely different homework.",
+};
+
+I’m trying to get my Rubik’s Cube solves under ten seconds. When I started building [CFOP Trainer](https://cfop.jatinchhangani.com/), I was at around thirteen.
+
+Three seconds sounds like very little time until you have to find it somewhere.
+
+Take these two made-up solves. I’ve split each into the four stages of CFOP, the method I use.
+
+| Stage | Solve A | Solve B |
+| --- | ---: | ---: |
+| Make a cross on the bottom | 1.5 s | 1.5 s |
+| Solve the first two layers | 7.5 s | 5.5 s |
+| Turn the top stickers face up | 2.0 s | 2.0 s |
+| Put the last pieces in place | 2.0 s | 4.0 s |
+| **Total** | **13.0 s** | **13.0 s** |
+
+A stopwatch gives me a nice, unhelpful 13.00 both times. I’d practise the first two layers after a run of solves like A. With B, I’d want to know what on earth I was doing for those last four seconds.
+
+## Did I recognise the case?
+
+Near the end of a solve, you can sometimes catch me doing absolutely nothing. I’m trying to recognise the pattern on the last layer so I can pick a sequence of moves. Cubers call those sequences algorithms.
+
+I can know an algorithm well enough to do it quickly and still take ages to recognise when to use it. Repeating the moves ten more times would give me a very satisfying practice session. I’d already know which algorithm was coming.
+
+So I built two ways to practise that last step, called PLL.
+
+- In a recognition drill, the app shows me a case from just two sides or from above. I have to identify it.
+- In a timed drill, I scramble a real cube into a specific case and solve it. The app uses my time to schedule the next review with spaced repetition.
+
+The full timer lets me tap at the end of each stage and log which case I got. The daily plan uses the splits to pick a focus. Once I know PLL is slow, I can try to work out whether I need more practice spotting the case or doing the moves.
+
+## What if I use a different algorithm?
+
+There are several ways to solve the same case. I wanted to be able to type in my favourite and have the trainer accept it, even if it looks nothing like the one in its database. So the app actually does the moves on a simulated cube and checks the result.
+
+That check also gives me a way to test the algorithms that ship with the app. There’s a [separate Python verifier](https://github.com/Kirito64/CFOP-Trainer/blob/main/research/verify_algs.py) alongside the TypeScript cube model.
+
+[Try the trainer](https://cfop.jatinchhangani.com/) or [look through the code](https://github.com/Kirito64/CFOP-Trainer).

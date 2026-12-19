@@ -1,42 +1,29 @@
-// What search engines and link previews read. Plain JavaScript, so the build
-// scripts can use it too.
-export const home = {
-	page: "",
-	title: "Jatin Chhangani, backend and applied AI engineer",
-	description:
-		"Jatin Chhangani is an engineering co-founder at Curo in Bangalore. Case studies on real-time voice tutoring, LLM evaluation and running a backend in production.",
-	type: "website",
-};
-
 const escape = (text) =>
-	text
-		.replaceAll("&", "&amp;")
-		.replaceAll('"', "&quot;")
-		.replaceAll("<", "&lt;");
+	text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+export function metadata(page, site) {
+	const title = escape(
+		page.article ? page.title + " · Jatin Chhangani" : "Jatin Chhangani · " + page.title,
+	);
+	const description = escape(
+		page.description ||
+			"Backend engineer in Bangalore and co-founder of Curo. Projects, experiments and notes on building a voice tutor.",
+	);
+	const url = site && escape(site.replace(/\/$/, "") + page.path);
+	return `<title data-meta>${title}</title>
+<meta data-meta name="description" content="${description}">
+<meta data-meta property="og:type" content="${page.article ? "article" : "website"}">
+<meta data-meta property="og:site_name" content="Jatin Chhangani">
+<meta data-meta property="og:title" content="${title}">
+<meta data-meta property="og:description" content="${description}">
+<meta data-meta name="twitter:card" content="summary">
+${url ? `<link data-meta rel="canonical" href="${url}"><meta data-meta property="og:url" content="${url}">` : ""}`;
+}
 
-// Fills index.html for one page. `root` is the way back to the home page, and
-// `site` is the public address, once there is one.
-export function fill(html, info, { root, site, body = "" }) {
-	const tags = [
-		`<title>${escape(info.title)}</title>`,
-		`<meta name="description" content="${escape(info.description)}">`,
-		`<meta property="og:type" content="${info.type}">`,
-		`<meta property="og:site_name" content="Jatin Chhangani">`,
-		`<meta property="og:title" content="${escape(info.heading ?? info.title)}">`,
-		`<meta property="og:description" content="${escape(info.description)}">`,
-		`<meta name="twitter:card" content="summary">`,
+export function styles({ path, article }) {
+	if (path === "/resume") return [];
+	return [
+		"/style.css",
+		...(path === "/" ? ["/welcome.css"] : []),
+		...(article ? ["/article.css"] : []),
 	];
-	if (site) {
-		const url = escape(site.replace(/\/+$/, "") + "/" + info.page);
-		tags.push(`<link rel="canonical" href="${url}">`);
-		tags.push(`<meta property="og:url" content="${url}">`);
-	}
-	// Functions, because `$` in the replacement text would be read as a pattern.
-	return html
-		.replace("<!--head-->", () => tags.join("\n"))
-		.replace(
-			'<div id="root"></div>',
-			() =>
-				`<div id="root" data-page="${info.page}" data-root="${root}">${body}</div>`,
-		);
 }

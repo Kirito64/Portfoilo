@@ -4,137 +4,70 @@ import boardList from "../assets/curo/board-list.png";
 import boardSources from "../assets/curo/board-sources.png";
 
 export const meta = {
-	title:
-		"A research pipeline behind every learning board",
-	summary:
-		"One line from a learner becomes a sourced, ordered course in nine stages. What each stage hands the next, how it survives rate limits, and how we rebuilt it while it was live.",
-	problem:
-		"One prompt that writes a course answers the wrong question, has no sources and has no order. A pipeline of many model calls fixes that and runs straight into rate limits.",
-	approach:
-		"A model makes each judgment and code does the arithmetic, the ordering and the limits. Every model call goes through one seam that backs off and retries in place.",
-	result:
-		"Sections taught before something they needed went from 38 to 0 on 20 boards, and wrong quiz keys from 31 of 48 to 2 of 48. Sixteen refactoring changes landed on the live service.",
-	stat: ["38 → 0", "sections taught before something they needed, on 20 boards"],
-	tools: ["TypeScript", "Bun", "OpenAI API", "PostgreSQL"],
+	title: "How four attempts could send twelve requests",
+	summary: "Our client library had its own ideas about how often to retry a request. Our counters had no idea.",
 };
 
-A learner types one line, such as “how do database indexes work”. A few minutes later they have a learning board: a topic split into phases, each phase into sections, each section written from sources that were found, read and scored for that request. This is how the pipeline behind that works, and what it took to make it dependable.
+Our research service allowed four attempts at a model request. The client library could retry each one twice on its own. That gave us a worst case of **four attempts × three sends = twelve requests**.
 
-<Shot src={boardList} alt="A Curo learning board on Kubernetes autoscaling: sections listed on the left, one written section open in the middle">
-A finished board. The left column is the output of the ordering stages: phases, then sections in the order they should be learned. The middle is one written section.
+From where I’d put the counter, one attempt looked like one request. The library could make two more trips to the server without touching that counter or the code I’d written to slow us down.
+
+That’s a particularly unhelpful thing to do when the reason you’re retrying is that you’ve already sent too many requests.
+
+## What was being retried?
+
+If you ask Curo to teach you about Kubernetes autoscaling, it builds a board like this one. Several writers can work on different sections at the same time. Each writer may need several turns with a model and tools to finish its section.
+
+<Shot src={boardList} alt="A Curo learning board on Kubernetes autoscaling with an ordered list of sections beside the current reading">
+The sections on the left can finish out of order. We hold each one until the preceding sections are ready to show.
 </Shot>
 
-## The problem
+Say a writer has already called a tool, got its result and sent a follow-up request. The follow-up hits a rate limit. Where should the retry start?
 
-The naive version is one prompt: “write a course on X”. It fails in ways a learner notices.
+Our old code restarted the conversation. It waited a second, then two, and repeated work we’d already paid for. Meanwhile, the other writers kept sending requests against the same limit. Spreading them across API keys didn’t help because our keys shared a quota.
 
-- **It answers the wrong question.** “Python” could mean a first language, data analysis or a job interview. One line rarely says which.
-- **It has no sources.** A model writing from memory cannot show where a claim came from, and the learner cannot go deeper.
-- **It has no order.** A course needs ideas taught after the ideas they depend on. A single long answer does not guarantee that.
+We switched off automatic retries in the library. Then I had three decisions to make, each about a different slice of the system.
 
-The working version is a pipeline of many small steps. That fixes the three problems and creates two new ones. A board takes dozens of model calls, so rate limits decide how fast it can go. And the learner is waiting for minutes, so they need to see progress the whole time.
+| Decision | Scope |
+| --- | --- |
+| What should run again? | Just the refused request, with its conversation intact |
+| Who should slow down? | Every writer sharing the exhausted quota |
+| Where do we record the wait? | The board whose writer was blocked |
 
-The sections below follow that order: the stages, the questions asked before any research starts, surviving rate limits, showing progress, and finally how we rebuilt the whole service while it was live.
+## One place to decide when to send
 
-## The pipeline
+I routed the model calls through one client. It reads the remaining token budget and reset time from response headers. It estimates the next request’s size and uses that to pace sends. If a request still gets refused, the client honours the server’s requested delay and holds the other writers sharing that limit.
 
-The rule that shapes every stage: a model makes a judgment, and code does the arithmetic, the ordering and the limits.
+We also handle dropped connections and server errors there. A test scans the service for direct calls to the underlying library so a new writer can’t accidentally bypass the policy.
+
+We carry the board ID through async context. The client can then record refusals, time spent waiting and restarted conversations against the right board. I don’t have to thread a metrics argument through every function in between.
+
+There’s a trap in the resulting numbers. Six writers waiting together for 30 seconds add **180 seconds** to the board’s accumulated wait counter. A learner might experience only 30 seconds of delay, or less if another section is still running. I use that counter to find contention. I measure elapsed time separately.
+
+## Why the recorder missed model calls
+
+To move all those calls safely, we recorded one real build and replayed it offline. The recording included web searches, page fetches, requests to models and calls to the service that saves boards. We could see if a refactor changed the order of requests or what we sent.
+
+First we had to persuade the recorder to record the model requests. The library had taken a reference to `fetch` when it loaded. I could replace the global function all I liked after that. The library still had the original.
+
+We installed a small routing function **before importing the library**. The library kept a reference to that function, and the test could switch its destination between the network, a recorder and a replay.
+
+We kept the old behaviour during the refactor, including a retry that leaked a queue slot. Once the replay matched, we changed the retry behaviour separately. That made it possible to tell which differences we’d introduced on purpose.
+
+## Who else is spending the quota?
+
+I’ve been picking on the section writers because they all talk at once. By the time they start, we’ve already made several other calls against that budget.
 
 <PipelineFlow />
 
-Read it top to bottom. The label on each arrow is what one stage hands to the next. In the tinted stages a model makes a judgment; in the plain ones code works alone. The request feeds two stages: the query writer and the scorer.
+Take source selection. The search guide can ask up to three questions to narrow down a topic. The service searches the web, reads the pages and asks a model to rate each source on four criteria. Code combines those ratings into a score.
 
-The chart leaves out three limits that code enforces. Every concept lands in exactly one section. A phase of more than 6 sections is split. One failed section does not stop the ones after it.
-
-Three details from this flow are worth a closer look.
-
-**The scorer rates labels, not numbers.** The scorer reads the source and the request, gives four categorical labels, and code computes the score. On a hand-read sample, the sources it picked went from 32 of 40 good under the previous scorer to 38 of 40.
-
-<Shot src={boardSources} alt="Two source cards on a Curo learning board, each with a relevance percentage">
-The sources behind one section of a board on Kubernetes autoscaling, as the learner sees them. The percentage is the score the code computed from the scorer’s labels.
+<Shot src={boardSources} alt="Two sources for a Kubernetes lesson with relevance scores beside them">
+There’s a model request hiding behind the innocent little percentage on a source card.
 </Shot>
 
-**Ordering is a graph problem, so code solves it.** A section needs another when one of its concepts depends on one of the other’s. Those links can form cycles, because models are not careful about that. The pipeline finds the cycles (strongly connected components), keeps every prerequisite outside a cycle, and takes a topological order. On 20 real boards, sections taught before something they needed went from 38 to 0.
+I’d be reluctant to save calls by dropping that step. In a manual review we found 38 of 40 selected sources useful, up from 32 of 40 with the previous scorer. I’d start by looking for calls that do the exact same work twice.
 
-**The quiz key is set by code.** The model used to return four options and say which was correct. On 48 sections read blind, 31 had a wrong key. Now the model returns the correct answer and the wrong answers separately, and code shuffles them with a fixed seed and records the key. Wrong keys fell to 2 of 48.
+That’s why I want the board ID on every request. If a build gets expensive, I can ask whether we read more sources, wrote more sections or spent the afternoon having the same conversation with a rate limiter.
 
-## Asking before researching
-
-Research is the expensive part, so the cheapest improvement is to research the right thing. Before a board is built, a small agent we call the search guide settles a **brief** with the learner: the topic, what they want from it, their level, and any specifics they gave.
-
-The risk with any clarifying agent is that it becomes a form to fill in. So the guide runs under fixed rules, enforced in code and shared with a second guide that sets up whiteboard lessons:
-
-- **At most three questions.** After that it starts with what it has.
-- **Never the same question twice.** A repeated question is refused and the guide is asked again.
-- **“You decide” means start.** It is not an invitation to ask something else.
-- **Questions are about the topic, never about the learner.** “Which part of SQL?” is allowed. “What is your job?” is refused.
-- **A greeting is not a question.** If the learner has not named anything to learn yet, the reply does not count toward the cap.
-
-The brief is the only thing that carries over into the pipeline. Discovery writes its search queries and names the board from the brief, not from the learner’s raw first message.
-
-Two lessons from tuning it:
-
-- **On a small model, prompt wording trades one failure for another.** Every wording that made the guide ask about a broad request (“React”) also made it ask needless questions about clear ones. What worked was deciding the obvious cases in code. A one-word or two-word first message gets a fixed note added to the turn. A first message that is already a clear question has the ask-a-question tool removed entirely.
-- **Measure the noise before setting a threshold.** The same prompt scored 33 of 36 on one run and 30 of 36 on the next. Our pass mark was 33. We moved to four repeats per case before judging any change.
-
-One design decision is worth recording. We considered running the search box through the general chat assistant, which already knew the learner. We rejected it: that assistant’s weakest area was choosing the right tool, and a narrow agent with its own prompt and a handful of rules is predictable and testable. The guide is stateless, and the client sends the history each turn.
-
-## Many model calls under hard rate limits
-
-One board is dozens of model calls, and several section writers run at once. Every provider limits requests and tokens per minute. With a few learners building boards together, hitting the limit is the normal case, not an error case.
-
-Once we moved to OpenAI, every call to a model counted against one shared limit, whichever API key sent it. Spreading calls over more keys bought nothing. What mattered was how the service behaved when it was told to slow down: back off, wait as long as the server asks, and send again only the request that was refused. Two faults in that behaviour took most of the work.
-
-| Fault | What it did | Fix |
-| --- | --- | --- |
-| A rate-limited request restarted its whole conversation | A writer mid-way through a tool loop was sent again from the start after a fixed 1 second, then 2. Every earlier turn was paid for again, and the retry often hit the same limit | The one request is sent again in place, up to 4 attempts, after the wait the server asks for. Every other request under the same limit waits too |
-| The client library retried on its own | Underneath our retry policy, the library retried each request twice more. Those retries skipped our pacing and were not counted. Each of our 4 attempts could hide 3 sends | Library retries are switched off for these requests. Our policy retries server errors and dropped connections itself, in place |
-
-Two additions made the service predictable instead of reactive:
-
-- **Read the headers.** Every reply says how many tokens are left in the current window and when it resets. The service reads both and paces requests by their estimated size, so it slows down before the limit instead of after a refusal.
-- **Count what limits cost each board.** Each task carries a tally: refusals, time spent waiting, conversations restarted, sections lost. It uses async context, so the model layer adds to the right task without any call passing it along. Waiting is summed over requests, so six writers held for 30 seconds count as 180.
-
-All of this sits behind one seam. Every model request in the service goes through it, and a test scans the source tree and fails if any file sends a request with the client library directly. That test is what keeps the fixes above from being bypassed by the next feature.
-
-## Showing progress on a long job
-
-A board takes minutes. The learner should never look at a spinner for that long.
-
-- **The destination exists at once.** The board and its topic are created empty before research starts, so the client has somewhere to go and a task to watch.
-- **Progress is a growing snapshot.** The client polls the task. Each poll returns the stage (searching, reading, concepts, phases, sections) and everything found so far: each source as it is found, read and scored, the concepts as they are gathered, the phases, then each section as it is written.
-- **Sections arrive in order.** Writers finish out of order. Delivery holds a finished section until the ones before it are in.
-
-We chose polling over a push channel on purpose. The snapshot already merged one level deep, so any new kind of progress could be added as one more field without a new transport or a client release.
-
-The weakness is that the snapshot lives in the service’s memory. Sections already saved survive a restart. The progress view of a task in flight does not.
-
-## Rebuilding it while it was live
-
-By October 2026 the pipeline worked and was hard to change. One file ran the whole task lifecycle in 1,616 lines. A second, unused copy of it sat beside it. Model calls were made from many places, each with its own retry habits. An earlier clean-up had been done on a branch that was never pushed, and the work was lost.
-
-We re-architected the service in eleven stories, with one rule: **no behaviour change until the last story**.
-
-**Story 0: a safety net before anything moves.** A golden test records every outbound call of a real board build (web searches, page fetches, model requests, calls to the service that stores boards) and replays them later with no network. If a refactor changes what the service sends, or in what order, the replay fails.
-
-Getting that test to work had one hard part. The model client library copies the global fetch function once, when it is first imported, so the usual way of stubbing fetch never reaches it. The fix was a preload that installs a routing fetch before anything imports the library. The library copies the router, and the recorder can then switch it between recording, replaying and passing through. The same story took type errors to zero, so the compiler could be trusted for the moves that followed.
-
-**Stories 1 and 2: delete first.** 16,406 lines of dead code went in one change, and an unreachable feature in the next. Declarations were removed through the syntax tree, not by pattern. An early pattern-based cut had wiped half a file; the compiler caught it and it was restored.
-
-**Stories 3 to 9: one deep module at a time.** Each story took one tangle and gave it one owner:
-
-| Story | What became one module |
-| --- | --- |
-| 3 | Task progress and the task queue. The lifecycle file went from 1,616 lines to 983 |
-| 4 | Synthesis, split into one module per stage |
-| 5 | Phase composition, which now owns the rule “every concept exactly once” |
-| 6 | Reading a request: one module resolves it from every source |
-| 7 | Building the board |
-| 8 | The model-call seam from the section above |
-| 9 | The remaining large files |
-
-The discipline that made this safe was reproducing known bugs on purpose. The task-progress rewrite kept five existing quirks exactly, including a retry that leaked a queue slot. Each was written up as an issue and left alone.
-
-**Story 10: now fix things.** With every concern in one place, the quirks and the rate-limit faults were fixed in six small changes.
-
-All sixteen changes landed on the main branch on the same day, as a stack, after about a week of work. Two things I would repeat anywhere: design each module’s interface twice, with independent attempts, before building it, and push every story’s branch the day it is done.
+Meanwhile, the learner can already see the sources and outline. We keep the progress snapshot in memory, so a restart loses that view, though saved sections survive. By the time a writer gets stuck on section six, someone may be reading section one. I’d quite like to leave them in peace.

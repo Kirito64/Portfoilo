@@ -1,0 +1,75 @@
+:root{--ink:#123832;--muted:#516c65;--line:#ceded6;--leaf:#14594c;--wash:#e3f3e9;--rust:#af4216;--mono:jetbrains-mono,monospace;color:var(--ink);font:16px/1.55 system-ui,sans-serif;background:#f8faf6}
+*{box-sizing:border-box}
+body{margin:0}
+main{width:min(900px,91%);margin:auto;padding:32px 0}
+.row,header,.brand,.hero,summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brand{font:12px/1.4 var(--mono);color:var(--muted)}
+.brand b{font-size:15px;color:var(--ink)}
+.small,.progress,.timing,footer,.stat span,summary b{font:500 13px/1.5 var(--mono)}
+.small,.progress{text-transform:uppercase;letter-spacing:1.1px}
+.progress{margin-top:30px}
+.track{display:flex;gap:3px;margin-top:12px}
+.track i{background:var(--line);flex:1;height:7px;border-radius:2px}
+.track .done{background:var(--leaf)}
+.track .now{background:#d7652c}
+h1,h2{font:550 clamp(26px,3.6vw,38px)/1.28 literata,Georgia,serif;letter-spacing:-.035em;margin:36px 0 12px;text-wrap:pretty}
+h2{font-size:25px;margin:10px 0}
+p{margin:8px 0;color:var(--muted)}
+button,select{border:1px solid transparent;color:var(--leaf);background:transparent;border-radius:9px;padding:10px 14px;cursor:pointer;font:600 15px/1.45 system-ui}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #cc6928;outline-offset:3px}
+button:hover:enabled,button[aria-pressed=true]{background:var(--wash);border-color:#7aa99c}
+.choices,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:28px 0 16px}
+.answer{display:flex;flex-direction:column;align-items:stretch;gap:22px;background:white;color:var(--ink);border:1px solid #bfd6cc;padding:24px;text-align:left;border-radius:14px;min-height:240px;box-shadow:0 3px 0 #e7efe9}
+.answer .row{justify-content:flex-start;color:var(--muted);font-size:12px}
+.answer strong,kbd{padding:4px 10px;font:550 16px var(--mono);color:var(--leaf);background:var(--wash);border-radius:6px}
+.copy{font:430 19px/1.6 literata,Georgia,serif;overflow-wrap:anywhere;white-space:pre-wrap}
+.choose{margin-top:auto;display:flex;justify-content:space-between;color:var(--leaf)}
+.tie,select{background:white;border-color:#c4d6cd}
+kbd{font-size:13px;margin-left:8px;padding:2px 6px}
+.hint{text-align:center;font-size:14px;margin:16px 0 32px}
+footer{margin-top:32px;padding-top:14px;color:var(--muted);border-top:1px solid var(--line);flex-wrap:wrap}
+footer button{font-size:14px}
+.finish{padding:24px 0}
+.finish .row{margin-top:30px}
+.solid{color:white;background:var(--leaf)}
+.solid:hover:enabled{color:var(--leaf)}
+.filters{margin:22px 0;flex-wrap:wrap}
+select{max-width:100%}
+.hero{background:#154d44;color:#fffdf4;padding:28px;border-radius:13px}
+.hero .small,.hero p{color:#d8eee5}
+.hero b{font:500 clamp(40px,6vw,68px) var(--mono);letter-spacing:-.07em;color:#ffda9c}
+.hero p{margin:0}
+.stats{gap:24px 38px}
+.stat p,.timing+p,.inspect+p{font-size:14px}
+.bar{background:#dfeae3;height:9px;border-radius:6px;overflow:hidden;margin-top:10px}
+.bar i{display:block;background:#277d68;height:100%}
+.timing{padding:14px;background:#e6f0e8;margin-top:28px;border-radius:8px}
+.inspect{margin-top:34px}
+label{font-size:14px}
+input{accent-color:var(--leaf)}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:550}
+summary span{overflow-wrap:anywhere}
+summary b{white-space:nowrap;background:var(--wash);border-radius:5px;padding:4px 9px}
+.changed{color:var(--rust);background:#fbecdf}
+details p{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:640px){
+main{padding:18px 0}
+header{padding-bottom:14px}
+.progress{margin-top:20px;font-size:11px}
+.track{gap:2px}
+h1{margin-top:22px;font-size:24px}
+h2{font-size:21px}
+.choices,.stats{grid-template-columns:1fr;gap:12px;margin:20px 0 14px}
+.answer{min-height:0;padding:16px;gap:10px}
+.copy{font-size:17px}
+.choose{font-size:14px}
+.actions button,footer button{padding:9px 6px;font-size:14px}
+.hero{display:block;padding:20px}
+.hero b{display:block;margin-top:10px}
+.row{gap:5px}
+.stats{gap:20px}
+.small,footer{font-size:11px}
+}

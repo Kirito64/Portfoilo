@@ -1,0 +1,60 @@
+import Workers from "../experiments/Workers.jsx";
+import { studies } from "../experiments/series.js";
+
+export const meta = studies[0];
+
+I had a small objection to my own benchmark. If I ask 16 workers to count the primes below ten million, do I get the answer sooner or do I just get told the answer 16 times?
+
+I only wanted to hear it once.
+
+So I cut the numbers into 2,000 ranges of 5,000 integers each. A worker takes the next unclaimed range, counts the primes in it and comes back for another. Once everyone’s done, the counts should add up to 664,579. I checked every range against a separate sieve, just in case two mistakes happened to cancel out.
+
+Then I tried the same pool with three other kinds of work.
+
+## Give the workers something to do
+
+Pick a workload and drag the slider. Each bar shows how many jobs the pool finished per second at one of the 14 worker counts I tested. Taller is faster. The scale resets for each workload.
+
+<div id="experiment" data-study="workers"><Workers /></div>
+
+These are recorded Go runs on a 12-core M4 Pro. Every batch started with all 2,000 jobs ready to go. The figures are medians across seven batches at each setting. Job p99 is the time by which 99% of jobs finished **once a worker picked them up**. It excludes the wait to get picked.
+
+## Sixteen was plenty for primes
+
+One worker finished in 479.33 ms. Sixteen took 58.73 ms, the fastest median I measured. At 512 I was back up to 61.86 ms.
+
+Three milliseconds is a fairly unexciting ending to an experiment. Then I looked at how long a single range could spend in progress. The p99 went from 2.27 ms at 16 workers to 17.47 ms at 512. About the same time to finish the batch, a very different experience for the slowest jobs.
+
+I also ran the same ranges with Bun Web Workers. Their best measured median was 65.25 ms, also at 16. Both pools got a full warm-up batch before I started the clock. I was curious about the work itself, so I left startup and the answer checks outside the timer.
+
+## Give everyone ten milliseconds off
+
+For the HTTP run I wrote a handler that waits 10 ms and sends back the job ID. One worker has to sit through all 2,000 waits. It took a little over 22 seconds.
+
+At 512 workers, the requests could fit into four waves. Four perfectly aligned waits would take 40 ms. I measured 47.77 ms. I’d run out of worker counts before I ran out of improvements.
+
+There’s a fairly important catch. I ran HTTP/1.1 over in-memory Go pipes, with up to 512 connections. The handler had no rate limit, no database and, mercifully, no monthly invoice. I wouldn’t take that result as permission to send somebody else 512 requests at once.
+
+When I made each job count primes *before* sending the request, the last doubling got interesting.
+
+| Workers | Whole batch | Job p99 |
+| ---: | ---: | ---: |
+| 256 | 111.75 ms | 22.86 ms |
+| 512 | 82.80 ms | 36.34 ms |
+
+If you’re waiting for the whole batch, I just saved you 29 ms. If you’re timing a job from the moment a worker takes it, the slow end got slower.
+
+## The queue moved
+
+My favourite run was a batch of indexed lookups. I gave the workers ten slots. Each slot had its own in-memory PGlite instance with 100,000 rows. That let me isolate the wait for a free slot. A shared PostgreSQL server would have its own contention to deal with.
+
+| Workers | Waiting for a slot, p99 | Lookup, p99 |
+| ---: | ---: | ---: |
+| 10 | Under 0.001 ms | 0.40 ms |
+| 512 | 9.55 ms | 0.43 ms |
+
+Imagine I’d started my timer just before running the query. I’d have two almost identical numbers and a very reassuring graph.
+
+With ten workers, an unclaimed job waits in the queue. With 512, a worker can pick that job up immediately and spend the next several milliseconds waiting for a slot. The lookup barely changes. The two p99s describe separate distributions, so adding them won’t give you the p99 for the whole job.
+
+The first thing I’d change in a service with this symptom is where I start the timer. I’d like to see the wait for a connection before I spend an afternoon trying to speed up a 0.43 ms query.

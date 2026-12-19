@@ -2,5 +2,5 @@
 	// Cloudflare Workers: serve the static site that `bun run build` writes to dist/.
 	"name": "portfoilo",
 	"compatibility_date": "2026-12-01",
-	"assets": { "directory": "./dist" }
+	"assets": { "directory": "./dist", "html_handling": "none" }
 }

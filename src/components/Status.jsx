@@ -15,7 +15,7 @@ export default function Status() {
 	return (
 		<p className="status">
 			<i aria-hidden="true" />
-			<span>open to work</span>
+			<span>open to backend and applied AI roles</span>
 			<span>Bangalore{here && `, ${here.time}`}</span>
 			{active && <span>on GitHub {ago(active)}</span>}
 		</p>

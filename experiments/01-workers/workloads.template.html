@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many workers should a batch use? · Experiment 01</title>
+<style>
+:root{color-scheme:dark;--paper:#121719;--ink:#f3f6f6;--muted:#b3c1c6;--rule:#334045;--accent:#77d9b8}
+*{box-sizing:border-box}body{margin:auto;max-width:900px;padding:48px 24px 80px;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.1;letter-spacing:-.045em;max-width:22ch;margin:14px 0 18px}
+h2{font-size:22px;line-height:1.3;margin:38px 0 10px}p{max-width:72ch;color:var(--muted);margin:10px 0}
+small,th,td,output,button,#machine{font:13px/1.45 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+small,output{color:var(--accent)}#machine{margin:18px 0 24px}nav{display:flex;gap:6px;flex-wrap:wrap}
+button{cursor:pointer;border-radius:6px;border:1px solid var(--rule);background:transparent;color:var(--ink);padding:8px 10px}
+button:hover{border-color:var(--accent)}[aria-pressed=true]{background:var(--accent);color:var(--paper)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px}#definition,#foot{font-size:14px}
+#legend{display:flex;flex-wrap:wrap;gap:7px 21px;margin-top:20px;font-size:14px}
+#legend span:before,td span:before{content:"";display:inline-block;border-radius:50%;margin-right:7px;width:9px;height:9px;background:var(--color)}
+svg{display:block;width:100%;overflow:visible;margin:6px auto 0;touch-action:pan-y}
+line{stroke:var(--rule)}svg text{fill:var(--muted);font:12px ui-monospace,monospace}
+label{display:flex;gap:15px;align-items:center;margin:12px 0 18px}input{accent-color:var(--accent);flex:1;min-width:0}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+td,th{padding:9px 7px;border-bottom:1px solid var(--rule);text-align:right}
+tr>:first-child{text-align:left;padding-left:0}th{color:var(--muted);font-weight:400}td strong{color:var(--ink)}
+.scroll{overflow:auto}details{margin-top:18px}summary{cursor:pointer;color:var(--muted)}
+section{border-top:1px solid var(--rule);margin-top:32px}
+@media(max-width:530px){body{padding:26px 16px 50px}button,th,td{font-size:12px}button{padding:7px}#legend{gap:6px 16px}td,th{padding:8px 4px}}
+</style>
+</head>
+<body>
+<main>
+<small>EXPERIMENT 01 &nbsp; / &nbsp; GO WORKER POOLS</small>
+<h1>How many workers should a batch use?</h1>
+<p>Give 2,000 jobs to a pool of goroutines. Change what each job spends its time doing and watch where adding workers stops helping.</p>
+<p id="machine"></p>
+<nav aria-label="Choose a measurement"></nav>
+<p id="definition"></p>
+<div id="legend"></div>
+<svg id="plot" role="img"></svg>
+<label><output for="level" id="active"></output><input id="level" type="range" min="0" max="13" step="1" value="7" aria-label="Number of workers"></label>
+<div class="scroll"><table aria-live="polite"><thead><tr><th>Workload</th><th id="median"></th><th>Min</th><th>Max</th></tr></thead><tbody id="picked"></tbody></table></div>
+<p id="foot">Each point is the median of seven batches. Min and max show the spread across runs. The horizontal axis doubles at each major tick. Use the slider or select a point on the chart.</p>
+<details><summary>Show the medians for every worker count</summary><div class="scroll" id="grid"></div></details>
+<section>
+<h2>Where did the time go?</h2>
+<p id="cpuNote"></p>
+<p id="httpNote"></p>
+<p id="tradeoff"></p>
+<p id="dbNote"></p>
+<h2>What each job did</h2>
+<p><strong>CPU</strong> · Count primes across a range of 5,000 integers. The 2,000 ranges together cover zero through 9,999,999. An independent sieve checks every count.</p>
+<p id="httpMethod"></p>
+<p><strong>Mixed</strong> · Count the primes in one range, then issue one HTTP request. Other workers can compute while that request is in flight.</p>
+<p id="dbMethod"></p>
+<p>Each batch starts with all its jobs ready. The CPU series comes from the earlier Go run. Compare how each curve changes with worker count. The work per job differs between curves.</p>
+</section>
+</main>
+<script>
+const data=/*DATA*/;
+const {host,levels,series,engine,transport,version}=data;
+const $=id=>document.getElementById(id);
+const fmt=v=>v.toLocaleString('en-US',{maximumFractionDigits:v<0.01?5:v<1?3:2});
+const mid=vs=>[...vs].sort((a,b)=>a-b)[3];
+const dbName=engine==='pglite'?'PGlite':'PostgreSQL';
+const choices=[
+ ['Throughput','jobsPerSec','jobs/s','Completed jobs divided by batch time. Higher is faster.'],
+ ['Speedup','speedup','×','Median throughput divided by the one-worker median for that workload.'],
+ ['Batch time','wallMs','ms','Elapsed time from dispatch until every worker finishes.'],
+ ['Queue p99','queueMs','ms','Time from dispatch until a worker picks up a job.'],
+ ['Processing p99','serviceMs','ms','Time after pickup, including any waiting for HTTP, a database slot or CPU time.'],
+ ['Completion p99','completionMs','ms','Time from dispatch until 99% of the batch has finished.'],
+ ['SQL pool p99','pool','ms','Compare the wait for an available slot with the lookup after acquisition. These percentiles can come from different jobs.']
+];
+const groups=[['cpu','CPU','#76c5ff'],['http','HTTP','#78e0b9'],['mixed','Mixed','#f6b573'],[engine,dbName,'#dca2ff']];
+const med=(name,n,key='jobsPerSec')=>mid(series[name][levels.indexOf(n)][key]);
+$('machine').textContent=host.cpu+' · '+host.go.replace('go','Go ')+' · GOMAXPROCS '+host.gomaxprocs+' · 7 rounds';
+$('cpuNote').textContent='At 16 workers the CPU batch took '+fmt(med('cpu',16,'wallMs'))+' ms. At 512 it took '+fmt(med('cpu',512,'wallMs'))+' ms. Processing p99 went from '+fmt(med('cpu',16,'serviceMs'))+' to '+fmt(med('cpu',512,'serviceMs'))+' ms.';
+$('httpNote').textContent='Moving from 16 to 512 workers multiplied HTTP throughput by '+fmt(med('http',512)/med('http',16))+'×. With the prime calculation included the ratio was '+fmt(med('mixed',512)/med('mixed',16))+'×.';
+$('tradeoff').textContent='For mixed work, doubling the pool from 256 to 512 changed batch time from '+fmt(med('mixed',256,'wallMs'))+' to '+fmt(med('mixed',512,'wallMs'))+' ms. Job processing p99 went from '+fmt(med('mixed',256,'serviceMs'))+' to '+fmt(med('mixed',512,'serviceMs'))+' ms. A shorter wait in the queue can offset more time spent on the job.';
+$('dbNote').textContent='The SQL pool has ten slots. At ten workers, p99 time waiting for a slot was '+fmt(med(engine,10,'acquireMs'))+' ms. At 512 it was '+fmt(med(engine,512,'acquireMs'))+' ms. Select SQL pool p99 to compare that with lookup time.';
+$('httpMethod').textContent='HTTP · A local handler waits 10 ms and echoes the job ID. The client verifies the response and reuses up to 512 HTTP/1.1 connections. '+(transport==='pipe'?'Client and server share a Go process and communicate over net.Pipe. This excludes TCP and external network time.':'The connections use loopback TCP within one Go process.');
+$('dbMethod').textContent=dbName+' · '+(engine==='pglite'?'Ten independent in-memory PostgreSQL '+version+' WebAssembly instances each hold a copy of the same 100,000 rows. This tests a bounded pool, with no shared database server.':'Ten sessions connect to a local PostgreSQL '+version+' server with identical temporary tables.')+' Each job reads one indexed key. Lookup time includes the pipe to a Bun helper and the response back to Go.';
+let selected=0;
+const slider=$('level');
+const buttons=choices.map(([name],i)=>{
+ const button=document.createElement('button');
+ button.textContent=name;
+ button.onclick=()=>{selected=i;render()};
+ document.querySelector('nav').append(button);
+ return button;
+});
+const label=(name,color)=>'<span style="--color:'+color+'">'+name+'</span>';
+const row=(tag,values)=>'<tr>'+values.map(v=>'<'+tag+'>'+v+'</'+tag+'>').join('')+'</tr>';
+const plot=$('plot');
+const left=59,right=16;
+let width;
+function render(){
+ const [,key,unit,definition]=choices[selected];
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+ const index=Number(slider.value);
+ const count=levels[index];
+ $('active').textContent=count+' worker'+(count===1?'':'s');
+ slider.setAttribute('aria-valuetext',$('active').textContent);
+ $('definition').textContent=definition;
+ $('median').textContent='Median ('+unit+')';
+ const lines=(key==='pool'?[[engine,'Pool wait','#dca2ff','acquireMs'],[engine,'Lookup','#78e0b9','callMs']]:groups).map(([mode,name,color,field])=>{
+  const values=series[mode].map(r=>key==='speedup'?r.jobsPerSec.map(v=>v/med(mode,1)):r[field||key]);
+  return {name,color,values,points:values.map(mid)};
+ });
+ $('legend').innerHTML=lines.map(l=>label(l.name,l.color)).join('');
+ $('picked').innerHTML=lines.map(l=>{
+  const vs=l.values[index];
+  return row('td',[label(l.name,l.color),'<strong>'+fmt(mid(vs))+'</strong>',fmt(Math.min(...vs)),fmt(Math.max(...vs))]);
+ }).join('');
+ $('grid').innerHTML='<table><thead>'+row('th',['Workers',...lines.map(l=>l.name+' ('+unit+')')])+'</thead><tbody>'+levels.map((n,i)=>row('td',[n,...lines.map(l=>fmt(l.points[i]))])).join('')+'</tbody></table>';
+ width=Math.max(260,plot.clientWidth);
+ const height=width<500?245:300;
+ const x=n=>left+(width-left-right)*Math.log2(n)/9;
+ const top=18,bottom=height-32;
+ const max=Math.max(...lines.flatMap(l=>l.points));
+ const step=10**Math.floor(Math.log10(max/4));
+ const ceiling=Math.ceil(max/4/step)*step*4;
+ const y=v=>bottom-(bottom-top)*v/ceiling;
+ plot.setAttribute('viewBox','0 0 '+width+' '+height);
+ plot.setAttribute('height',height);
+ plot.setAttribute('aria-label',choices[selected][0]+' by worker count. The full table follows the chart.');
+ let svg='';
+ for(let k=0;k<=4;k++){
+  const v=k*ceiling/4;
+  svg+='<line x1="'+left+'" x2="'+(width-right)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(left-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>';
+ }
+ for(const n of (width<480?[1,4,16,64,256,512]:[1,2,4,8,16,32,64,128,256,512])){
+  svg+='<text x="'+x(n)+'" y="'+(bottom+21)+'" text-anchor="middle">'+n+'</text>';
+ }
+ svg+='<line x1="'+x(count)+'" x2="'+x(count)+'" y1="'+top+'" y2="'+bottom+'" style="stroke:#bcc6c9;stroke-dasharray:3 3"/>';
+ for(const l of lines){
+  svg+='<polyline points="'+l.points.map((v,i)=>x(levels[i])+','+y(v)).join(' ')+'" fill="none" stroke="'+l.color+'" stroke-width="2"/>';
+  svg+=l.points.map((v,i)=>'<circle cx="'+x(levels[i])+'" cy="'+y(v)+'" r="'+(i===index?5:2.8)+'" fill="'+l.color+'"><title>'+levels[i]+' · '+l.name+' · '+fmt(v)+' '+unit+'</title></circle>').join('');
+ }
+ plot.innerHTML=svg;
+}
+plot.onclick=e=>{
+ const pos=(e.clientX-plot.getBoundingClientRect().left-left)/(width-left-right)*9;
+ slider.value=levels.reduce((best,n,i)=>Math.abs(Math.log2(n)-pos)<Math.abs(Math.log2(levels[best])-pos)?i:best,0);
+ render();
+};
+slider.oninput=render;
+window.addEventListener('resize',render);
+render();
+</script>
+</body>
+</html>
