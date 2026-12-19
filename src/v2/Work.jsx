@@ -5,14 +5,14 @@ export default function Work() {
 			<div id="stage"></div>
 			<h1>Work</h1>
 			<p>
-				I used to help engineers work out what had gone wrong inside a
-				medical scanner. These days I’m more likely to be figuring out
+				At Siemens I helped engineers work out what had gone wrong inside
+				a medical scanner. These days I’m more likely to be figuring out
 				why a tutor is pointing at an empty whiteboard.
 			</p>
 			<h2 id="curo">
 				<Link href="https://curohq.com/">Curo</Link>
 			</h2>
-			<small>Co-founder · Engineering · Mid 2025 to present</small>
+			<small>Co-founder · Engineering · May 2025 – present</small>
 			<p>
 				When we started Curo, you’d tell us what you wanted to learn and
 				we’d give you a list of good links. I’m very good at opening twelve
@@ -81,7 +81,7 @@ export default function Work() {
 				comparison to decide whether to ship a new prompt or model.
 			</p>
 			<h2 id="siemens">Siemens Healthineers</h2>
-			<small>Intern to Senior Engineer · July 2022 to February 2026</small>
+			<small>Intern to Senior Engineer · July 2022 – February 2026</small>
 			<p>
 				I joined the Molecular Imaging Data Analytics team as an intern.
 				My job was to work out what the data coming back from PET and SPECT
@@ -104,7 +104,7 @@ export default function Work() {
 				which took 12 hours in one of our repositories.
 			</p>
 			<h2 id="education">IIIT Nagpur</h2>
-			<small>B.Tech, Computer Science and Engineering · 2019 to 2023</small>
+			<small>B.Tech, Computer Science and Engineering · 2019 – 2023</small>
 			<p>
 				I spent my final year studying how to explain a model’s predictions in
 				breast tissue images. Outside class, I co-founded clubs for IoT,

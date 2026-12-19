@@ -6,12 +6,17 @@ function Introduction() {
 	return (
 		<>
 			<p>
-				I’m a backend engineer, currently building Curo, the startup I
-				co-founded to turn any topic into a daily study plan.
+				I’m a backend engineer. For the last year and a half I’ve been
+				building Curo, the startup I co-founded to turn any topic into a
+				daily study plan.
 			</p>
 			<p>
 				When I have a hunch about how something works, I write just enough
 				code to see if I’m right.
+			</p>
+			<p>
+				I’m looking for my next role in backend or applied AI, in Bangalore
+				or remote. <Link href="/resume">Here’s my résumé.</Link>
 			</p>
 		</>
 	);
@@ -38,12 +43,14 @@ export default function Home({ baseline }) {
 			<section id="work" className="chapter">
 				<h2>Work</h2>
 				<h3>
-					<Link href="/work#curo">Curo</Link> <span>Mid 2025 – present</span>
+					<Link href="/work#curo">Curo</Link> <span>May 2025 – present</span>
 				</h3>
 				<p>
-					I built the backend that turns a topic into a daily study plan.
-					Today I run more than a dozen services on AWS. We’ve reached
-					1,000 users and started a paid pilot with an enterprise customer.
+					I’ve owned the backend since the first commit, including the
+					pipeline that writes the lessons and the tutor that teaches them on
+					a whiteboard. It’s grown to more than a dozen services on AWS. We’ve
+					reached 1,000 users and started a paid pilot with an enterprise
+					customer.
 				</p>
 				<h3>
 					<Link href="/work#siemens">Siemens Healthineers</Link>{" "}
@@ -109,7 +116,8 @@ export default function Home({ baseline }) {
 			<section className="chapter" id="contact">
 				<h2>Get in touch</h2>
 				<p>
-					I’m open to backend engineering roles. If you’re hiring, or if you
+					I’m looking for backend and applied AI roles, in Bangalore or
+					remote. If you’re hiring, or if you
 					know how to shave three seconds off a cube solve, email me at{" "}
 					<Link href="mailto:jatinchhangani@gmail.com">jatinchhangani@gmail.com</Link>.
 				</p>

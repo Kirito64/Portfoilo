@@ -22,7 +22,7 @@ import { posts } from "./content/index.js";
 const home = {
 	active: "index",
 	title: "Backend systems and applied AI",
-	description: "I’m a backend engineer, currently building Curo, the startup I co-founded to turn any topic into a daily study plan. When I have a hunch about how something works, I write just enough code to see if I’m right.",
+	description: "I’m a backend engineer. For the last year and a half I’ve been building Curo, the startup I co-founded to turn any topic into a daily study plan. I’m looking for my next role in backend or applied AI, in Bangalore or remote.",
 	element: <Home />,
 };
 export const pages = [
