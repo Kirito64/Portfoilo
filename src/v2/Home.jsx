@@ -6,11 +6,12 @@ function Introduction() {
 	return (
 		<>
 			<p>
-				I build software. Most of my work is in backend systems and applied AI.
+				I’m a backend engineer, currently building Curo, which turns any
+				topic into a daily study plan.
 			</p>
 			<p>
-				When I have a hunch about how something works, I like to write just
-				enough code to see if I’m right.
+				When I have a hunch about how something works, I write just enough
+				code to see if I’m right.
 			</p>
 		</>
 	);
