@@ -62,8 +62,10 @@ export default function Work() {
 			<p>
 				Before I moved production from Google Cloud to AWS, I rehearsed
 				how to move it back. I moved our PostgreSQL database from Cloud SQL
-				to RDS, copied more than 84,000 media files to S3 and updated 13,000
-				database rows. We made the switch without losing any data.
+				to RDS and copied more than 84,000 media files from Cloud Storage to
+				S3, then rewrote 13,000 database rows so their links pointed at S3
+				instead of Google Cloud. We made the switch
+				without losing any data.
 			</p>
 			<p>
 				In the 30 days ending 15 December 2026, we ran 1.5 million background
