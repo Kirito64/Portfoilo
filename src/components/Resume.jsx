@@ -41,9 +41,7 @@ export default function Resume({ back = "#top" }) {
 			<ul>
 				<li>
 					Architected the backend from the first commit: 12+ services
-					(TypeScript on Bun, Python) on PostgreSQL and Redis, covering search,
-					planning, personalised feed, notifications, AI generation, and a
-					real-time teaching agent.
+					(TypeScript on Bun, Python) on PostgreSQL and Redis.
 				</li>
 				<li>
 					Run production on AWS (1.5M background jobs and 300K model calls in
@@ -55,9 +53,8 @@ export default function Resume({ back = "#top" }) {
 					sourced, ordered board of lessons.
 				</li>
 				<li>
-					Built the voice tutor (Python, LiveKit, ElevenLabs) that speaks and
-					draws on a whiteboard in step. When a learner interrupts, it keeps
-					the drawing, answers, and resumes from the interrupted sentence.
+					Built a voice tutor (LiveKit, ElevenLabs) that talks and draws on a
+					whiteboard in step and picks up after interruptions.
 				</li>
 				<li>
 					Built eval harnesses (blind pairwise LLM judges, persona tests,
@@ -77,7 +74,7 @@ export default function Resume({ back = "#top" }) {
 					multi-tenant organisations and seats for B2B.
 				</li>
 			</ul>
-			<h3>Siemens Healthineers — Senior Engineer, Design &amp; Development</h3>
+			<h3>Siemens Healthineers — Senior Engineer</h3>
 			<p>
 				<em>
 					Jul 2022 – Feb 2026 · Bangalore · Intern, then Engineer (Jun 2023),
@@ -86,14 +83,19 @@ export default function Resume({ back = "#top" }) {
 			</p>
 			<ul>
 				<li>
-					Cut data ingestion for a graph-based test selection system from 6
-					hours to 30 minutes (92%) using Kafka and parallel batching workers,
-					cutting compute cost and letting nightly builds run only affected
-					tests, not a 12-hour suite.
+					Diagnostics: worked on PET and SPECT scanner diagnostic software.
+					Owned observability for its cloud offering and several defects, and
+					migrated test cases from Ranorex to an in-house Selenium framework.
 				</li>
 				<li>
-					Intern, Molecular Imaging Data Analytics: analysed PET and SPECT
-					scanner data to help engineers diagnose faults.
+					Test selection: cut call-graph ingestion from 6 hours to 30 minutes
+					(92%) with Kafka, parallel batching workers and faster log parsing,
+					so builds ran only the tests a change needed, not a 12-hour suite.
+				</li>
+				<li>
+					Intern, Molecular Imaging: built a search engine over a domain
+					knowledge graph with our own ranking on related nodes, and a
+					learning platform where teams linked their content into that graph.
 				</li>
 			</ul>
 			<h2>Education</h2>
@@ -114,7 +116,8 @@ export default function Resume({ back = "#top" }) {
 			</ul>
 			<h2>Skills</h2>
 			<p>
-				<b>Languages:</b> TypeScript, JavaScript, Python, C#, Go, C++, SQL
+				<b>Languages and frontend:</b> TypeScript, JavaScript, Python, C#, Go,
+				C++, SQL, React, React Native, Angular
 			</p>
 			<p>
 				<b>Backend:</b> Bun, Node.js, Express, .NET, Kafka, PostgreSQL, MSSQL,
@@ -127,9 +130,6 @@ export default function Resume({ back = "#top" }) {
 			<p>
 				<b>Infrastructure:</b> AWS (EC2, RDS, S3, CloudFront, Secrets Manager),
 				GCP, Docker, OpenTelemetry, ClickHouse, PostHog
-			</p>
-			<p>
-				<b>Frontend and mobile:</b> React, React Native, Angular, Tailwind CSS
 			</p>
 		</div>
 	);
