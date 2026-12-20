@@ -99,9 +99,9 @@ export default function Work() {
 				on the servers running the workers.
 			</p>
 			<p>
-				It was finally fast enough for nightly builds. Each night’s build
-				could run only the tests it needed, instead of the full suite,
-				which took 12 hours in one of our repositories.
+				It was finally fast enough for our rolling and nightly builds. Each
+				build could run only the tests its changes needed, instead of the
+				full suite, which took 12 hours in one of our repositories.
 			</p>
 			<h2 id="education">IIIT Nagpur</h2>
 			<small>B.Tech, Computer Science and Engineering · 2019 – 2023</small>

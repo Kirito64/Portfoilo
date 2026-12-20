@@ -90,7 +90,8 @@ export default function Resume({ back = "#top" }) {
 				<li>
 					Test selection: cut call-graph ingestion from 6 hours to 30 minutes
 					(92%) with Kafka, parallel batching workers and faster log parsing,
-					so builds ran only the tests a change needed, not a 12-hour suite.
+					so rolling and nightly builds ran only the tests a change needed,
+					not a 12-hour suite.
 				</li>
 				<li>
 					Intern, Molecular Imaging: built a search engine over a domain
