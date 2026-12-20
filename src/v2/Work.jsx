@@ -48,8 +48,8 @@ export default function Work() {
 				when you let the tutor finish.
 			</p>
 			<p>
-				<Link href="/writing/tutor-talks-and-draws/short">
-					How I keep the voice and whiteboard in sync →
+				<Link href="/writing/tutor-talks-and-draws">
+					What happens when you interrupt a voice tutor? →
 				</Link>
 			</p>
 			<h3 id="running">Running Curo</h3>

@@ -39,7 +39,7 @@ export const essays = [
 		more: "How four attempts could send twelve requests",
 		intro: [
 			"Imagine getting stuck in chapter two of a textbook, flipping to the back and finding a perfectly good explanation of the thing you’re stuck on. In chapter six.",
-			"We checked 20 of Curo’s research boards and found 38 sections that came before something you needed to know to read them.",
+			"We checked 20 of Curo’s research boards and found 38 sections that came before something they depended on.",
 		],
 		alt: "A Curo board about Kubernetes autoscaling with a list of sections beside the current lesson.",
 		caption: "The bit I’m interested in here is the little list on the left. That’s the syllabus.",

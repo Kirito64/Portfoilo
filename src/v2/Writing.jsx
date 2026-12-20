@@ -12,9 +12,9 @@ export function Writing() {
 			<h1>Writing</h1>
 			<p>
 				You can play with the first two experiments. Then there are four
-				short stories from building Curo, each with a longer read if you’re
-				curious about the code. The last one is about my ongoing disagreement
-				with a stopwatch.
+				short stories from building Curo. Each one pairs with a longer read
+				about a different problem in the same part of the system. The last
+				one is about my ongoing disagreement with a stopwatch.
 			</p>
 			<dl>
 				{studies.map(({ slug, title, summary, topic }) => (
