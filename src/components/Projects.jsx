@@ -17,9 +17,9 @@ export const projects = [
 	{
 		id: "neural-networks",
 		name: "Neural networks from scratch",
-		headline: "How much C++ does it take to learn XOR?",
+		headline: "How much C++ does it take to read handwriting?",
 		repo: "CPPNN",
-		description: "Two inputs, four possible combinations, one tiny truth table. I wrote the matrix operations, activation functions and training loop in C++ to see if I could teach a network XOR.",
+		description: "Every matrix multiply, activation and gradient here is my own C++, with no libraries. The same code learns XOR’s four-row truth table and reads handwritten digits. On MNIST, a network with 100 hidden neurons gets about 97% of the 10,000 test digits right, and each pass over the 60,000 training images takes about 12 seconds on my laptop.",
 	},
 	{
 		id: "chess",
