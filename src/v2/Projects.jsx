@@ -10,8 +10,9 @@ export default function Projects() {
 			<div id="stage"></div>
 			<h1>Projects</h1>
 			<p>
-				I built a timer to get faster at cubing. The emulator, neural network
-				and chess engine were mostly excuses to find out how they work.
+				I built a trainer to get faster at cubing. The emulator, neural
+				network and chess engine were excuses to find out how those things
+				work inside.
 			</p>
 			<h2 id="side">Things I built for myself</h2>
 			{projects.map(({ id, name, repo, description, demo }) => (
@@ -44,6 +45,11 @@ export default function Projects() {
 								to move.
 							</p>
 						</>
+					)}
+					{id === "chess" && demo && (
+						<p>
+							<Link href={demo}>Play against it ↗</Link>
+						</p>
 					)}
 					{id === "cfop" && (
 						<>

@@ -26,6 +26,7 @@ export const projects = [
 		name: "Chess engine",
 		headline: "I’d quite like to keep my queen, thanks",
 		repo: "AI-Project-Chess-Engine",
+		demo: "https://ai-project-chess-engine.web.app/",
 		description: "Suppose I’ve found a move that keeps the game level. If one reply to my next candidate loses me a queen for free, I can stop looking for kinder replies. My TypeScript engine uses alpha-beta pruning to skip lines once they can’t change the move it picks.",
 	},
 ];
