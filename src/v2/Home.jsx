@@ -96,8 +96,8 @@ export default function Home({ baseline }) {
 					))}
 				</ol>
 				<p>
-					Four short stories from building Curo. One features a tree that
-					got smaller on its way from TypeScript to Python.
+					Four short stories from building Curo. One is about tracking down
+					five missing nodes between TypeScript and Python.
 				</p>
 				<ol className="series">
 					{essays.map(({ slug, title }) => (

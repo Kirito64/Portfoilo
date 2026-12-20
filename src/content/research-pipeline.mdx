@@ -24,7 +24,7 @@ The sections on the left can finish out of order. We hold each one until the pre
 
 Say a writer has already called a tool, got its result and sent a follow-up request. The follow-up hits a rate limit. Where should the retry start?
 
-Our old code restarted the conversation. It waited a second, then two, and repeated work we’d already paid for. Meanwhile, the other writers kept sending requests against the same limit. Spreading them across API keys didn’t help because our keys shared a quota.
+Our old code restarted the conversation. It waited a second, then two, and repeated work we’d already paid for. Meanwhile, the other writers kept sending requests against the same limit, and all our API keys shared one quota.
 
 We switched off automatic retries in the library. Then I had three decisions to make, each about a different slice of the system.
 
@@ -70,4 +70,4 @@ I’d be reluctant to save calls by dropping that step. In a manual review we fo
 
 That’s why I want the board ID on every request. If a build gets expensive, I can ask whether we read more sources, wrote more sections or spent the afternoon having the same conversation with a rate limiter.
 
-Meanwhile, the learner can already see the sources and outline. We keep the progress snapshot in memory, so a restart loses that view, though saved sections survive. By the time a writer gets stuck on section six, someone may be reading section one. I’d quite like to leave them in peace.
+Meanwhile, the learner can already see the sources, the outline and every section we’ve saved. By the time a writer gets stuck on section six, someone may be reading section one. I’d quite like to leave them in peace.

@@ -6,8 +6,8 @@ export default function Work() {
 			<h1>Work</h1>
 			<p>
 				At Siemens I helped engineers work out what had gone wrong inside
-				a medical scanner. These days I’m more likely to be figuring out
-				why a tutor is pointing at an empty whiteboard.
+				a medical scanner. These days I’m teaching a tutor to talk and draw
+				on a whiteboard at the same time.
 			</p>
 			<h2 id="curo">
 				<Link href="https://curohq.com/">Curo</Link>
@@ -42,10 +42,10 @@ export default function Work() {
 			</p>
 			<p>
 				I built the tutor to keep the drawing, answer you and pick up at the
-				start of the sentence you interrupted. We throw away the next
-				explanation and write it again with your question in mind. Sometimes
-				we pay for a paragraph nobody hears. That buys you a shorter pause
-				when you let the tutor finish.
+				start of the sentence you interrupted. Then it writes the next
+				explanation again with your question in mind. Writing ahead is what
+				keeps the pauses short when you let the tutor finish, so we’re happy
+				to redo a paragraph when you don’t.
 			</p>
 			<p>
 				<Link href="/writing/tutor-talks-and-draws">
@@ -69,10 +69,10 @@ export default function Work() {
 			</p>
 			<p>
 				In the 30 days ending 15 December 2026, we ran 1.5 million background
-				jobs and made about 300,000 model calls. Try looking at the bill and
-				working out what it cost to write one lesson. I added cost and timing
-				measurements to our shared model clients so I can see what each step
-				costs, including those paragraphs nobody hears.
+				jobs and made about 300,000 model calls. I added cost and timing
+				measurements to our shared model clients, so I can see what each
+				step of writing a lesson costs, down to a single rewritten
+				paragraph.
 			</p>
 			<p id="replay">
 				The tutor sits exams too. I built a way to replay real sessions so I can give

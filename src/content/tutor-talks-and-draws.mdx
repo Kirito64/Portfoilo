@@ -37,7 +37,7 @@ It took three different answers to “where were we?” to make that work.
 - **A sentence** is where speech resumes. We repeat the interrupted sentence and skip the pointer cue we already ran.
 - **A beat** is one idea in the [lesson plan](#writing/graph-models-write-code-trusts). We discard the prepared explanation for the next beat and write it again with the exchange in context.
 
-Sometimes that means we pay for an explanation nobody hears. We tried waiting. In one version, the plan for the next beat arrived while the tutor was talking, but we left it in the queue until the tutor finished. Then the learner got 11 to 15 seconds of silence while we wrote the explanation.
+It costs us the odd explanation nobody hears, and that’s a trade I’m happy with. In one version, the plan for the next beat arrived while the tutor was talking, but we left it in the queue until the tutor finished. Then the learner got 11 to 15 seconds of silence while we wrote the explanation.
 
 ## What counts as “already played”?
 
@@ -57,7 +57,7 @@ A single bookmark at the start of the line would send the pointer on the same tr
 
 There’s another awkward case. What if we tried to point and the drawing never appeared?
 
-We log a missed cue and keep speaking. Before moving on, the tutor checks which required drawings actually made it onto the page and gets a chance to add any that are missing. We limit those attempts. I’d rather have one bad diagram than spend the rest of the lesson trying to draw it.
+We log a missed cue and keep speaking. Before moving on, the tutor checks which required drawings actually made it onto the page and gets a chance to add any that are missing. We limit those attempts so the lesson keeps moving.
 
 Writing ahead has a time limit too. If an explanation takes longer than 12 seconds, the tutor can fall back to generating one turn at a time.
 
@@ -69,17 +69,15 @@ The script names the thing to point at. The board works out where it is, even if
 
 Writing ahead only works once there’s something to teach. For lessons requested on the spot, we still had to prepare a curriculum, plan the lesson and lay out the visuals. Over one week in production, the median time before we even **started writing the first beat** was 103 seconds.
 
-We tried a cheaper model setting in one stage. It saved five seconds and lost a blind comparison 9–6. Asking for a shorter response elsewhere made the model spend longer thinking.
+We looked at 40 saved lessons. In all 40, the first teaching beat covered the first concept in the curriculum. Could we start with just that?
 
-Then we looked at 40 saved lessons. In all 40, the first teaching beat covered the first concept in the curriculum. Could we start with just that?
-
-We split the build. The opening and first concept go to the tutor as soon as they pass their checks. Once sent, they’re fixed. The rest of the lesson has to fit around them. Whole-lesson checks, like whether every example gets used, run when the rest arrives. If that build fails, the learner gets a shorter lesson.
+We split the build. The opening and first concept go to the tutor as soon as they pass their checks. Once sent, they’re fixed. The rest of the lesson has to fit around them. Whole-lesson checks, like whether every example gets used, run when the rest arrives. Even if the rest of the build fails, the learner still gets a lesson, just a shorter one.
 
 | What we measured | Time from starting the build |
 | --- | --- |
 | Sending the first two beats with the original build | 107–114 seconds |
 | Sending them with the split build | 26–34 seconds in 7 of 8 runs |
 
-That was a small check across three sections. The clock stopped when we sent the first two beats to the tutor, before audio playback. Total build time barely changed.
+The clock stopped when we sent the first two beats to the tutor, before audio playback. The rest of the lesson takes about as long to build as before, but now it builds while you’re already learning.
 
 I’m happy to decide early that we’re going to teach collisions. I’m much less keen to decide how much arithmetic to put on the board. I’d like to hear your question first.

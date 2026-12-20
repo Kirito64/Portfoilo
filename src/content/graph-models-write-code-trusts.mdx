@@ -55,7 +55,7 @@ Back to bucket eight. I can get the same complaint from the checker for several 
 
 There’s a fourth possibility. The model named the right bucket and my code looked up the wrong ID. In that case the build stops. Giving the model another go might produce a lesson that happens to dodge my bug.
 
-## When to give up
+## Keeping repairs in check
 
 We allow two rounds of repairs per stage and 40 model calls across the build. If a rebuild fails, the previous accepted lesson stays available.
 
@@ -76,8 +76,6 @@ for form in visual_forms:
 
 We also run the layout code on the whole plan. Equations go through the same maths renderer the tutor uses, and we measure them in a browser against the 604 × 400 pixel board.
 
-Then we tried to catch repetitive explanations by checking how many words two sections had in common. Good lessons failed too.
+Repetition is a different kind of mistake. Go back to the table and try explaining the collision without saying “CAT”, “bucket” or “three” again. I’d need a minute. A word count can’t tell a useful reminder from a dull one.
 
-Go back to the table and try explaining the collision without saying “CAT”, “bucket” or “three” again. I’d need a minute.
-
-That’s where I draw the line. I can prove bucket eight is missing. I can’t prove you’ve heard enough about bucket three.
+So that’s where I draw the line. I can prove bucket eight is missing, so a missing reference blocks the build. Whether you’ve heard enough about bucket three is a judgement call, and judgement calls go to the blind comparison we run before shipping a new prompt or model.

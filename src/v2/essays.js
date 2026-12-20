@@ -22,12 +22,11 @@ export const essays = [
 				],
 			},
 			{
-				heading: "Did any of it stick?",
+				heading: "What a swap tells us",
 				paragraphs: [
-					"If you pick audio every morning, I’m happy to offer it first. I’d still like to know how much of the lesson you remember.",
-					"An early version of our tutor could quiz you and change course depending on your answer. We put that aside to work on the explanations. Besides, I’m an excellent student when the answer is still on the board.",
-					"I’d like to come back a few days later with a slow query and ask where you’d put the index.",
-					"Preferably after you’ve got off the bus.",
+					"Splitting the button also cleaned up what we learn from it. A swap now tells us which format suits you right now. It no longer looks as if you’ve gone off indexes.",
+					"If you pick audio every morning, we can offer it first and still keep you on the topic you came for.",
+					"So when you get off the bus, you’re still learning about indexes.",
 				],
 			},
 		],
@@ -49,7 +48,7 @@ export const essays = [
 				paragraphs: [
 					"We ask a model which ideas depend on which others. Then we sort the sections in code. Occasionally, to understand A you need to know B, and to understand B you should really start with A.",
 					"We put everyone caught in that polite little standoff into one group. Then we sort the groups. In graph terms, we find the strongly connected components and do a topological sort.",
-					"On the same 20 boards, the count went down to zero. Inside a group, somebody still has to go first. And if the model forgets to list a prerequisite altogether, our test will give us full marks for getting it wrong.",
+					"On the same 20 boards, the count went from 38 to zero.",
 				],
 			},
 			{
@@ -57,7 +56,7 @@ export const essays = [
 				paragraphs: [
 					"While we’re on the subject of putting things in the wrong place, a blind review of 48 sections turned up 31 quizzes with a bad answer key.",
 					"We’d asked the model to write four choices and tell us which letter was correct. Now it writes the correct answer separately. Code shuffles the choices and keeps track of where that answer lands.",
-					"On another pass, two of the 48 keys were still wrong. It turns out you can shuffle a wrong answer into exactly the right place.",
+					"On the next blind review, 31 bad keys became two. Code now keeps track of where the right answer lands, so all that’s left to check is whether the model knew the right answer in the first place.",
 				],
 			},
 		],
@@ -88,6 +87,7 @@ export const essays = [
 					"Once we started checking the finished drawings, I got curious about what else might be getting shorter.",
 					"An equation, for one. We sent 204 characters and got back 148, ending halfway through a symbol.",
 					"I followed it all the way to a helper with a 150-character limit. Apparently I’d classified an equation as a short note.",
+					"Now every service shares the same limits, and a test sends the largest valid example of each drawing all the way to the screen to check that every bit of it arrives.",
 				],
 			},
 		],
