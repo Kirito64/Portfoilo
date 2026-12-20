@@ -83,25 +83,39 @@ export default function Work() {
 			<h2 id="siemens">Siemens Healthineers</h2>
 			<small>Intern to Senior Engineer · July 2022 – February 2026</small>
 			<p>
-				I joined the Molecular Imaging Data Analytics team as an intern.
-				My job was to work out what the data coming back from PET and SPECT
-				scanners could tell engineers about the machines.
-				In June 2023 I joined Design &amp; Development full-time to build
-				diagnostic tools and automate software testing.
+				I joined the Molecular Imaging Data Analytics team as an intern and
+				worked on knowledge graphs. We built a search engine over a graph of
+				the team’s domain knowledge, using our own search algorithm built
+				around related nodes. Then we built a learning platform where teams
+				could add their own material and link it into that graph.
 			</p>
 			<p>
-				One system picked which tests to run
-				after a code change. The idea was to save time. Loading the data
-				it needed to make that decision took six hours. I put a Kafka queue
-				between the ingestion server and a pool of parallel workers, each
-				taking several files at a time, processing them and writing them to
-				the database. Loading dropped to 30 minutes, and we spent much less
-				on the servers running the workers.
+				In June 2023 I joined Design &amp; Development full-time. One system
+				there picked which tests to run after a code change. It read our
+				test logs and built a graph of which function called which. The idea
+				was to save time, but loading the data it needed took six hours.
+			</p>
+			<p>
+				First I put a Kafka queue between the ingestion server and a pool of
+				parallel workers, each taking several files at a time, processing
+				them and writing them to the database. Then I changed how we read
+				and extracted data from the logs, and simplified the graph so we
+				stopped storing everything. Loading dropped to 30 minutes, and we
+				spent much less on the servers running the workers.
 			</p>
 			<p>
 				It was finally fast enough for our rolling and nightly builds. Each
-				build could run only the tests its changes needed, instead of the
-				full suite, which took 12 hours in one of our repositories.
+				build ran only the tests its changes needed, so a small change got a
+				short run instead of the full suite, which took 12 hours in one of
+				our repositories.
+			</p>
+			<p>
+				Later I moved to the diagnostics team, which builds the software that
+				checks whether PET and SPECT scanners are working and finds what’s
+				wrong when they aren’t. I owned observability for its cloud
+				offering, took on several of its defects, and migrated test cases
+				from Ranorex to our own Selenium-based framework. In February 2026 I
+				left to work on Curo full-time.
 			</p>
 			<h2 id="education">IIIT Nagpur</h2>
 			<small>B.Tech, Computer Science and Engineering · 2019 – 2023</small>

@@ -57,11 +57,12 @@ export default function Home({ baseline }) {
 					<span>July 2022 – February 2026</span>
 				</h3>
 				<p>
-					I went from studying PET and SPECT scanner data as an intern to
-					building diagnostic tools as a senior engineer. Our test selection
-					tool used to spend six hours loading data. I got that down to
-					30 minutes, fast enough that rolling and nightly builds could run
-					only the tests a change needed instead of a 12-hour suite.
+					I went from building search over a knowledge graph as an intern to
+					working on PET and SPECT scanner diagnostics as a senior engineer.
+					In between, I cut our test selection tool’s data loading from six
+					hours to 30 minutes, fast enough that rolling and nightly builds
+					could run only the tests a change needed instead of a 12-hour
+					suite.
 				</p>
 				<Link className="more" href="/work">
 					Work history and education →
