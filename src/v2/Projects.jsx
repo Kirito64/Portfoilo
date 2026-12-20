@@ -23,8 +23,9 @@ export default function Projects() {
 					{id === "chip-8" && (
 						<>
 							<p>
-								Then I loaded Blinky. My test said the maze looked good.
-								I’d love to know how it expected me to get around.
+								When I loaded Blinky, a maze game with ghosts, my test said the
+								maze looked good. I’d love to know how it expected me to get
+								around.
 							</p>
 							<Blinky />
 							<p>

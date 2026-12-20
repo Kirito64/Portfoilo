@@ -12,7 +12,7 @@ export const projects = [
 		name: "CHIP-8 emulator",
 		headline: "All 776 pixels were there. Somewhere.",
 		repo: "CHIP-8-Emulator",
-		description: "I started writing a CHIP-8 emulator in JavaScript in 2022. Four years later I dusted it off, got it running with Bun and finally saw the little fish that fishie.ch8 was supposed to draw.",
+		description: "A CHIP-8 emulator in JavaScript that runs on Bun. CHIP-8 is a tiny virtual machine from the 1970s, with 35 instructions and a 64 × 32 screen, which makes it a good first emulator to write.",
 	},
 	{
 		id: "neural-networks",
