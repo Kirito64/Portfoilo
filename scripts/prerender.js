@@ -13,6 +13,7 @@ const vite = await createServer({
 });
 try {
 	const { pages, aliases, render } = await vite.ssrLoadModule("/src/render.jsx");
+	const { resumePdf } = await vite.ssrLoadModule("/src/links.jsx");
 	const rules = Object.entries(aliases).map(([old, path]) => `${old} ${path} 301`);
 	for (const page of pages) {
 		const { path, active } = page;
@@ -47,14 +48,14 @@ try {
 		}
 		writeFileSync("dist" + file, html);
 		if (path !== "/") rules.push(`${path}/ ${path} 301`);
-		rules.push(`${path} ${file} 200`);
+		rules.push(path === "/resume" ? `${path} ${resumePdf} 302` : `${path} ${file} 200`);
 	}
 	writeFileSync("dist/_redirects", rules.join("\n") + "\n");
 	if (site)
 		writeFileSync(
 			"dist/sitemap.xml",
 			`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages
-				.filter((p) => p.path !== "/baseline")
+				.filter((p) => p.path !== "/baseline" && p.path !== "/resume")
 				.map((p) => `<url><loc>${site}${p.path}</loc></url>`)
 				.join("")}</urlset>`,
 		);

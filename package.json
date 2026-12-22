@@ -9,6 +9,7 @@
     "standalone": "vite build && node scripts/prerender.js && node scripts/standalone.js",
     "preview": "vite preview",
     "test": "bun test",
+    "resume": "node scripts/resume-pdf.js",
     "contributions": "node scripts/contributions.js"
   },
   "dependencies": {

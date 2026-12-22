@@ -1,8 +1,9 @@
 import { expect, test } from "bun:test";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { patterns, rounds } from "../src/v2/CubeDrill.jsx";
 import { pages, aliases, canonicalPath, render } from "../src/render.jsx";
 import { essays } from "../src/v2/essays.js";
+import { resumePdf } from "../src/links.jsx";
 const built = new Map(pages.map(({ path }) => [path, render(path)]));
 
 test("the two home entrances share the same chapters", () => {
@@ -47,11 +48,19 @@ test.each(pages)("$path has clean links and valid targets", ({ path }) => {
 	for (const [, href] of html.matchAll(/<a\b[^>]* href="([^"]+)"/g)) {
 		const url = new URL(href, "https://example.org" + path);
 		if (url.origin !== "https://example.org") continue;
+		if (url.pathname === resumePdf) continue;
 		const target = built.get(url.pathname);
 		expect(target, href).toBeDefined();
 		if (url.hash && url.hash !== "#top")
 			expect(target.split(' id="' + url.hash.slice(1) + '"'), href).toHaveLength(2);
 	}
+});
+
+test("résumé links open a one-page PDF", () => {
+	const pdf = readFileSync("public" + resumePdf, "latin1");
+	expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+	for (const { path } of pages) expect(built.get(path)).not.toContain('href="/resume"');
+	expect(built.get("/")).toContain('href="' + resumePdf + '"');
 });
 
 test("legacy bookmarks keep the right article and fragment", () => {

@@ -1,4 +1,4 @@
-import { Link } from "../links.jsx";
+import { Link, resumePdf } from "../links.jsx";
 import { projects } from "../components/Projects.jsx";
 import { studies } from "../experiments/series.js";
 import { essays, fullEssay } from "./essays.js";
@@ -16,7 +16,7 @@ function Introduction() {
 			</p>
 			<p>
 				I’m looking for my next role in full-stack or applied AI, in
-				Bangalore or remote. <Link href="/resume">Here’s my résumé.</Link>
+				Bangalore or remote. <Link href={resumePdf}>Here’s my résumé.</Link>
 			</p>
 		</>
 	);

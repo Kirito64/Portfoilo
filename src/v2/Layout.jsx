@@ -1,4 +1,4 @@
-import { Link } from "../links.jsx";
+import { Link, resumePdf } from "../links.jsx";
 const nav = {
 	index: "Home",
 	work: "Work",
@@ -12,7 +12,7 @@ function Contacts() {
 			<Link href="mailto:jatinchhangani@gmail.com">Email</Link>
 			<Link href="https://github.com/Kirito64">GitHub</Link>
 			<Link href="https://linkedin.com/in/jatinchhangani/">LinkedIn</Link>
-			<Link href="/resume">Résumé</Link>
+			<Link href={resumePdf}>Résumé</Link>
 			<Link className="top" href="#top">
 				Back to top ↑
 			</Link>
