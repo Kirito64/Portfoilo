@@ -84,10 +84,7 @@ export default function Resume({ back = "#top" }) {
 			</ul>
 			<h3>Siemens Healthineers — Senior Engineer</h3>
 			<p>
-				<em>
-					Jul 2022 – Feb 2026 · Bangalore · Intern, then Engineer (Jun 2023),
-					then Senior Engineer
-				</em>
+				<em>Jul 2022 – Feb 2026 · Bangalore</em>
 			</p>
 			<ul>
 				<li>
