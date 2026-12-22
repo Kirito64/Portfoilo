@@ -99,7 +99,7 @@ export default function Resume({ back = "#top" }) {
 					migrated test cases from Ranorex to an in-house Selenium framework.
 				</li>
 				<li>
-					<b>Intern, Molecular Imaging:</b> built a search engine over a domain
+					<b>Molecular Imaging (Intern, 2022–2023):</b> built a search engine over a domain
 					knowledge graph with our own ranking on related nodes, and a
 					learning platform where teams linked their content into that graph.
 				</li>
