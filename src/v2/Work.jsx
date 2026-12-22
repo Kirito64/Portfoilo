@@ -111,7 +111,8 @@ export default function Work() {
 				could add their own material and link it into that graph.
 			</p>
 			<p>
-				In June 2023 I joined Design &amp; Development full-time. One system
+				In June 2023 I joined Design &amp; Development full-time, still in
+				Molecular Imaging. One system
 				there picked which tests to run after a code change. It read our
 				test logs and built a graph of which function called which. The idea
 				was to save time, but loading the data it needed took six hours.

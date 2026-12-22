@@ -82,7 +82,7 @@ export default function Resume({ back = "#top" }) {
 					cost tracking per feature, zero-loss move from GCP.
 				</li>
 			</ul>
-			<h3>Siemens Healthineers — Senior Engineer</h3>
+			<h3>Siemens Healthineers, Molecular Imaging — Senior Engineer</h3>
 			<p>
 				<em>Jul 2022 – Feb 2026 · Bangalore</em>
 			</p>
@@ -99,7 +99,7 @@ export default function Resume({ back = "#top" }) {
 					migrated test cases from Ranorex to an in-house Selenium framework.
 				</li>
 				<li>
-					<b>Molecular Imaging (Intern, 2022–2023):</b> built a search engine over a domain
+					<b>Knowledge graph search (Intern, 2022–2023):</b> built a search engine over a domain
 					knowledge graph with our own ranking on related nodes, and a
 					learning platform where teams linked their content into that graph.
 				</li>
