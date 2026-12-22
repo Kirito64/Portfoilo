@@ -74,6 +74,27 @@ export default function Work() {
 				step of writing a lesson costs, down to a single rewritten
 				paragraph.
 			</p>
+			<h3 id="evals">Who teaches the tutor?</h3>
+			<p>
+				I built a loop that lets the tutor learn from its own lessons. A
+				judge model reads what it said and drew, then scores each step on
+				things like accuracy, clarity and pacing. A second pass throws out
+				any criticism that isn’t fair. What’s left becomes a short piece of
+				advice, such as what to try next time, and the tutor gets it before
+				it teaches again.
+			</p>
+			<p>
+				Advice has to earn its place. It needs to come up in more than one
+				lesson, and it fades when newer lessons disagree. The loop also keeps
+				15% of sessions advice-free, so there’s always something to compare
+				against. All of it runs in the background, so the learner never waits
+				for the marking.
+			</p>
+			<p>
+				Then I opened it up to the readings, notes and podcast scripts Curo
+				writes. They go through the same system, each with its own marking
+				scheme.
+			</p>
 			<p id="replay">
 				The tutor sits exams too. I built a way to replay real sessions so I can give
 				two versions the same awkward question. Another model compares the

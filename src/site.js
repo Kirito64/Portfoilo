@@ -6,7 +6,7 @@ export function metadata(page, site) {
 	);
 	const description = escape(
 		page.description ||
-			"Backend engineer in Bangalore and co-founder of Curo. Projects, experiments and notes on building a voice tutor.",
+			"Full-stack AI engineer in Bangalore and co-founder of Curo. Projects, experiments and notes on building a voice tutor.",
 	);
 	const url = site && escape(site.replace(/\/$/, "") + page.path);
 	return `<title data-meta>${title}</title>

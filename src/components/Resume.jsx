@@ -8,10 +8,10 @@ export default function Resume({ back = "#top" }) {
 			</nav>
 			<h1>Jatin Chhangani</h1>
 			<p>
-				<b>Software Engineer, Backend &amp; Applied AI</b>
+				<b>Full-Stack AI Engineer</b>
 			</p>
 			<p>
-				Bangalore, India · Open to remote ·{" "}
+				Bangalore or remote ·{" "}
 				<Link href="https://jatinchhangani.com">jatinchhangani.com</Link> ·{" "}
 				<Link href="mailto:jatinchhangani@gmail.com">jatinchhangani@gmail.com</Link> ·{" "}
 				<Link href="https://www.linkedin.com/in/jatinchhangani/">
@@ -21,10 +21,10 @@ export default function Resume({ back = "#top" }) {
 			</p>
 			<h2>Summary</h2>
 			<p>
-				Software engineer with about four years across Siemens Healthineers and
-				Curo, an AI learning product I co-founded. I build backend systems and
-				LLM pipelines and measure them: cost per call, latency, and output
-				quality.
+				Full-stack AI engineer with about four years across Siemens
+				Healthineers and Curo, an AI learning product I co-founded. I build
+				voice agents and LLM products from the model calls to the interface,
+				and the evals that show whether they work.
 			</p>
 			<h2>Experience</h2>
 			<h3>
@@ -35,43 +35,51 @@ export default function Resume({ back = "#top" }) {
 				<em>May 2025 – present (full-time since Feb 2026) · Bangalore</em>
 			</p>
 			<p>
-				AI learning companion (web and mobile) with 1,000 users and a paid
-				enterprise pilot. I own the backend end to end.
+				AI learning companion with 1,000 users and a paid enterprise pilot. I
+				work across AI, backend, web and mobile.
 			</p>
 			<ul>
 				<li>
-					Architected the backend from the first commit: 12+ services
-					(TypeScript on Bun, Python) on PostgreSQL and Redis.
+					<b>Voice tutor:</b> built a real-time tutor (LiveKit, ElevenLabs,
+					Python) that talks while it draws on a whiteboard. Cut the time to
+					prepare a lesson’s opening from 107–114 seconds to 26–34 in 7 of 8
+					test runs.
 				</li>
 				<li>
-					Run production on AWS (1.5M background jobs and 300K model calls in
-					a recent 30 days): staged releases, a deploy tool that restarts only
-					changed services, and OpenTelemetry in ClickHouse with Slack alerts.
+					<b>Natural conversation:</b> learners can interrupt at any time; the
+					tutor answers, then resumes from the same sentence with the drawing
+					intact. It plans pauses and tone, and writes the next explanation
+					while speaking to avoid long silences.
 				</li>
 				<li>
-					Built the multi-stage LLM pipeline that turns a learning goal into a
-					sourced, ordered board of lessons.
+					<b>Built for retention:</b> lessons teach prerequisites first, follow
+					one running example, and tie each idea back to it.
 				</li>
 				<li>
-					Built a voice tutor (LiveKit, ElevenLabs) that talks and draws on a
-					whiteboard in step and picks up after interruptions.
+					<b>Self-improving tutor:</b> built a loop where an LLM judge scores
+					each teaching step, a second pass rejects unfair critiques, and the
+					lessons learned feed the tutor’s next prompt, with a 15% holdout to
+					measure the effect.
 				</li>
 				<li>
-					Built eval harnesses (blind pairwise LLM judges, persona tests,
-					session replays) gating every prompt and model change.
+					<b>Generation evals:</b> one system judges tutoring, readings, notes
+					and podcasts; blind A/B tests and replays gate releases.
 				</li>
 				<li>
-					Instrumented the shared model client once to get LLM cost and latency
-					per feature and stage across about 50 call sites.
+					<b>Lesson pipeline:</b> cut out-of-order sections from 38 to 0 across
+					20 lessons, and wrong quiz answers from 31 to 2 of 48.
 				</li>
 				<li>
-					Planned and ran the migration of production from GCP to AWS with no
-					data loss: Cloud SQL to RDS, 84,000+ media objects to S3 behind
-					CloudFront, 13,000 database rows rewritten, with a rehearsed rollback.
+					<b>RAG and MCP:</b> pgvector search over memory and documents, and an
+					MCP server for Claude and ChatGPT.
 				</li>
 				<li>
-					Shipped subscription billing (Razorpay, server-side access gates) and
-					multi-tenant organisations and seats for B2B.
+					<b>Full stack:</b> React web and React Native apps on 12+ TypeScript
+					and Python services, with payments and B2B teams.
+				</li>
+				<li>
+					<b>Production:</b> 1.5M jobs and 300K model calls in 30 days on AWS,
+					cost tracking per feature, zero-loss move from GCP.
 				</li>
 			</ul>
 			<h3>Siemens Healthineers — Senior Engineer</h3>
@@ -83,18 +91,18 @@ export default function Resume({ back = "#top" }) {
 			</p>
 			<ul>
 				<li>
-					Diagnostics: worked on PET and SPECT scanner diagnostic software.
-					Owned observability for its cloud offering and several defects, and
-					migrated test cases from Ranorex to an in-house Selenium framework.
-				</li>
-				<li>
-					Test selection: cut call-graph ingestion from 6 hours to 30 minutes
+					<b>Test selection:</b> cut call-graph ingestion from 6 hours to 30 minutes
 					(92%) with Kafka, parallel batching workers and faster log parsing,
 					so rolling and nightly builds ran only the tests a change needed,
 					not a 12-hour suite.
 				</li>
 				<li>
-					Intern, Molecular Imaging: built a search engine over a domain
+					<b>Diagnostics:</b> worked on PET and SPECT scanner diagnostic software.
+					Owned observability for its cloud offering and several defects, and
+					migrated test cases from Ranorex to an in-house Selenium framework.
+				</li>
+				<li>
+					<b>Intern, Molecular Imaging:</b> built a search engine over a domain
 					knowledge graph with our own ranking on related nodes, and a
 					learning platform where teams linked their content into that graph.
 				</li>
@@ -105,17 +113,20 @@ export default function Resume({ back = "#top" }) {
 				Computer Science and Engineering, 2019 – 2023
 			</p>
 			<ul>
-				<li>JEE Main 99.4 percentile among 1.5 million candidates.</li>
 				<li>
 					Final-year research: explainable AI for breast cancer detection and
 					segmentation in histopathology images.
 				</li>
 				<li>
-					Co-founded IoT, game development and web development clubs; ran 10+
+					JEE Main 99.4 percentile. Co-founded three tech clubs and ran 10+
 					workshops for 500+ students.
 				</li>
 			</ul>
 			<h2>Skills</h2>
+			<p>
+				<b>AI:</b> voice agents, LLM evals, RAG, pgvector, MCP, embeddings,
+				LiveKit, ElevenLabs, Blazegraph, Neptune
+			</p>
 			<p>
 				<b>Languages and frontend:</b> TypeScript, JavaScript, Python, C#, Go,
 				C++, SQL, React, React Native, Angular
@@ -123,10 +134,6 @@ export default function Resume({ back = "#top" }) {
 			<p>
 				<b>Backend:</b> Bun, Node.js, Express, .NET, Kafka, PostgreSQL, MSSQL,
 				Redis, BullMQ, REST, OAuth 2.0 / JWT
-			</p>
-			<p>
-				<b>AI:</b> LLM pipelines and agents, evals, retrieval and ranking,
-				embeddings, LiveKit, ElevenLabs, Blazegraph, Neptune
 			</p>
 			<p>
 				<b>Infrastructure:</b> AWS (EC2, RDS, S3, CloudFront, Secrets Manager),

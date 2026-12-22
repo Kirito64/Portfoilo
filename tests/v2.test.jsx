@@ -18,7 +18,7 @@ test("the two home entrances share the same chapters", () => {
 test.each(["/", "/baseline"])("%s leads with Curo and keeps Siemens in the work chapter", (path) => {
 	const [intro, work] = built.get(path).split('<section id="work"');
 	expect(intro).not.toMatch(/Siemens|software engineer/i);
-	expect(intro).toContain("backend engineer");
+	expect(intro).toContain("full-stack AI engineer");
 	expect(intro).toContain("Curo");
 	expect(intro).not.toMatch(/ink pens|Rubik’s Cube|AI tutor/i);
 	expect(work).toContain("Siemens Healthineers");

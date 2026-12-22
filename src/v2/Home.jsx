@@ -6,17 +6,17 @@ function Introduction() {
 	return (
 		<>
 			<p>
-				I’m a backend engineer. For the last year and a half I’ve been
-				building Curo, the startup I co-founded to turn any topic into a
-				daily study plan.
+				I’m a full-stack AI engineer. For the last year and a half I’ve
+				been building Curo, the startup I co-founded to turn any topic into
+				a daily study plan.
 			</p>
 			<p>
 				When I have a hunch about how something works, I write just enough
 				code to see if I’m right.
 			</p>
 			<p>
-				I’m looking for my next role in backend or applied AI, in Bangalore
-				or remote. <Link href="/resume">Here’s my résumé.</Link>
+				I’m looking for my next role in full-stack or applied AI, in
+				Bangalore or remote. <Link href="/resume">Here’s my résumé.</Link>
 			</p>
 		</>
 	);
@@ -46,11 +46,12 @@ export default function Home({ baseline }) {
 					<Link href="/work#curo">Curo</Link> <span>May 2025 – present</span>
 				</h3>
 				<p>
-					I’ve owned the backend since the first commit, including the
-					pipeline that writes the lessons and the tutor that teaches them on
-					a whiteboard. It’s grown to more than a dozen services on AWS. We’ve
-					reached 1,000 users and started a paid pilot with an enterprise
-					customer.
+					I built a voice tutor that talks while it draws on a whiteboard, and
+					a loop that lets it learn from its own lessons. The same eval system
+					reviews the readings, notes and podcasts Curo writes. I work on
+					everything around them too, from the web and mobile apps to more than
+					a dozen services on AWS. We’ve reached 1,000 users and started a paid
+					pilot with an enterprise customer.
 				</p>
 				<h3>
 					<Link href="/work#siemens">Siemens Healthineers</Link>{" "}
@@ -117,7 +118,7 @@ export default function Home({ baseline }) {
 			<section className="chapter" id="contact">
 				<h2>Get in touch</h2>
 				<p>
-					I’m looking for backend and applied AI roles, in Bangalore or
+					I’m looking for full-stack and applied AI roles, in Bangalore or
 					remote. If you’re hiring, or if you
 					know how to shave three seconds off a cube solve, email me at{" "}
 					<Link href="mailto:jatinchhangani@gmail.com">jatinchhangani@gmail.com</Link>.
