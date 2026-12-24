@@ -132,6 +132,14 @@ function pauseUI(){
  footerMotion.setAttribute('aria-pressed',String(paused));
  motion.setAttribute('aria-pressed',String(paused));motion.textContent=paused?'Play motion':'Pause motion';motion.setAttribute('aria-label',motion.textContent);position();
 }
+motion.onclick=()=>{paused=!paused;pauseUI()};
+listen(matchMedia('(prefers-reduced-motion: reduce)'),'change',e=>{paused=e.matches;pauseUI()});
+// Without WebGL the still image sways in CSS, and the same button pauses it.
+function useStill(value){
+ document.body.classList.toggle('companion-still',value);
+ motion.hidden=false;
+ pauseUI();
+}
 
 import('three').then(T=>{
 if(signal.aborted)return;
@@ -143,6 +151,7 @@ try {
  r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
 } catch (error) {
  console.warn("Using the still companion because WebGL is unavailable.",error);
+ useStill(true);
  return;
 }
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-3,3,3,-3,.1,60);
@@ -584,10 +593,9 @@ function setReady(value){
  }
  ready=value;
  document.body.classList.toggle('companion-ready',value);
- motion.hidden=!value;
  if(cubeButton)cubeButton.disabled=!value;
  canvas.tabIndex=value&&!inFooter?0:-1;
- pauseUI();
+ useStill(!value);
 }
 // Probe the opaque centre of the model once at startup or after context recovery.
 // A working WebGL context alone does not guarantee that the ink pass drew pixels.
@@ -608,7 +616,7 @@ function draw(){
   // Keep the animated mesh and cube interaction if the depth pass is unsupported.
   root.visible=inkPass.uniforms.isolate.value<.5;
   r.render(scene,cam);
-  if(!ready&&!painted())return false;
+  if(!ready&&!painted()){setReady(false);return false}
  }
  if(!ready)setReady(true);
  return true;
@@ -620,8 +628,6 @@ host.hidden=false;
 function layout(){let w=canvas.clientWidth,h=canvas.clientHeight;r.setSize(w,h,false);cam.left=-3.04*w/h;cam.right=-cam.left;cam.top=3.04;cam.bottom=-3.04;cam.updateProjectionMatrix()}
 layout();
 function wave(){if(paused)return;time=0}
-motion.onclick=()=>{paused=!paused;pauseUI()};
-listen(matchMedia('(prefers-reduced-motion: reduce)'),'change',e=>{paused=e.matches;pauseUI()});
 let targetX=0,targetY=0,lookX=0,lookY=0;
 function follow(e){
  if(!inFooter||paused)return;
@@ -796,10 +802,13 @@ dispose=()=>{
  r.forceContextLoss();
 };
 frame(0);
-}).catch(error=>console.warn("Using still companion",error));
+}).catch(error=>{
+ console.warn("Using still companion",error);
+ if(!signal.aborted)useStill(true);
+});
 return ()=>{
  controller.abort();
  dispose?.();
- document.body.classList.remove('companion-ready','still','inspect');
+ document.body.classList.remove('companion-ready','companion-still','still','inspect');
 };
 }

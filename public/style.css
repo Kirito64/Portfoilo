@@ -156,6 +156,12 @@ figure button{cursor:zoom-in}
 /* Keep the original stage dimensions while the first real frame is pending. */
 body:not(.companion-ready) #stage{background:url("companion.webp") center / auto 100% no-repeat}
 body:not(.companion-ready) #companion{visibility:hidden}
+/* Browsers without WebGL keep the still image, swaying from the feet. */
+body.companion-still #stage{background:none}
+body.companion-still #stage:before{content:"";position:absolute;inset:0;background:url("companion.webp") center / auto 100% no-repeat;transform-origin:50% 95%;animation:companion-sway 5.2s ease-in-out infinite}
+body.companion-still.still #stage:before{animation-play-state:paused}
+body.companion-still #note{display:none}
+@keyframes companion-sway{0%,50%,100%{transform:none}25%{transform:rotate(-1.8deg) scaleY(1.012)}75%{transform:rotate(1.8deg) scaleY(1.012)}}
 #inspectBar span+span{bottom:18%}
 @media(max-width:1209px){#paper nav{background:#fff}}
 
