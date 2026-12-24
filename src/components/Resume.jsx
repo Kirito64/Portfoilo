@@ -70,8 +70,18 @@ export default function Resume({ back = "#top" }) {
 					20 lessons, and wrong quiz answers from 31 to 2 of 48.
 				</li>
 				<li>
+					<b>Agent runtime:</b> built a Python agent loop with typed tools, token
+					budgets, stuck-loop detection, context compaction and saved runs for
+					replay.
+				</li>
+				<li>
 					<b>RAG and MCP:</b> pgvector search over memory and documents, and an
-					MCP server for Claude and ChatGPT.
+					MCP server for Claude and ChatGPT with OAuth scopes and access checks.
+				</li>
+				<li>
+					<b>Model calls:</b> one shared client with a single retry policy and
+					token usage per step; parallel writers are paced by the token budget
+					they share.
 				</li>
 				<li>
 					<b>Full stack:</b> React web and React Native apps on 12+ TypeScript
@@ -121,20 +131,21 @@ export default function Resume({ back = "#top" }) {
 			</ul>
 			<h2>Skills</h2>
 			<p>
-				<b>AI:</b> voice agents, LLM evals, RAG, pgvector, MCP, embeddings,
-				LiveKit, ElevenLabs, Blazegraph, Neptune
+				<b>AI:</b> voice agents, LLM agents, tool calling, LLM evals, RAG,
+				pgvector, MCP, embeddings, OpenAI and Azure OpenAI, LiveKit, ElevenLabs,
+				Blazegraph, Neptune
 			</p>
 			<p>
 				<b>Languages and frontend:</b> TypeScript, JavaScript, Python, C#, Go,
-				C++, SQL, React, React Native, Angular
+				C++, SQL, React, React Native, Angular, Tailwind CSS
 			</p>
 			<p>
-				<b>Backend:</b> Bun, Node.js, Express, .NET, Kafka, PostgreSQL, MSSQL,
-				Redis, BullMQ, REST, OAuth 2.0 / JWT
+				<b>Backend:</b> Bun, Node.js, Express, FastAPI, Pydantic, .NET, Kafka,
+				PostgreSQL, MSSQL, Redis, BullMQ, REST, OAuth 2.0 / JWT
 			</p>
 			<p>
 				<b>Infrastructure:</b> AWS (EC2, RDS, S3, CloudFront, Secrets Manager),
-				GCP, Docker, OpenTelemetry, ClickHouse, PostHog
+				GCP, Docker, Terraform, OpenTelemetry, ClickHouse, PostHog
 			</p>
 		</div>
 	);
